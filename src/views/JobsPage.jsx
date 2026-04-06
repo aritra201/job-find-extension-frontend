@@ -171,7 +171,7 @@ export function JobsPage() {
                       </td>
                       <td>{formatDateTimeIST(job.createdAt || job.created_at)}</td>
                       <td className="inline-actions">
-                        {job.status === "failed" ? (
+                        {job.status === "failed" || job.status === "captured" ? (
                           <button
                             className="text-btn manual-process-btn"
                             type="button"
