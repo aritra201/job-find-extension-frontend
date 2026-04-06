@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { getJobs, retryJobStructure } from "../api/jobsApi";
 import { JOB_SOURCE_PLATFORMS } from "../constants/enums";
 import { jobDescriptionSnippet } from "../ui/OrganizedJobDescription";
@@ -9,13 +9,18 @@ import { formatDateTimeIST, formatJobSourceLabel } from "../utils/format";
 const PAGE_LIMIT = 10;
 
 export function JobsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialPage = Math.max(1, Number(searchParams.get("page")) || 1);
+  const initialQuery = searchParams.get("q") || "";
+  const initialSourcePlatform = searchParams.get("source_platform") || "";
+
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [searchInput, setSearchInput] = useState("");
-  const [query, setQuery] = useState("");
-  const [sourcePlatform, setSourcePlatform] = useState("");
-  const [page, setPage] = useState(1);
+  const [searchInput, setSearchInput] = useState(initialQuery);
+  const [query, setQuery] = useState(initialQuery);
+  const [sourcePlatform, setSourcePlatform] = useState(initialSourcePlatform);
+  const [page, setPage] = useState(initialPage);
   const [meta, setMeta] = useState({
     page: 1,
     limit: PAGE_LIMIT,
@@ -65,6 +70,22 @@ export function JobsPage() {
   useEffect(() => {
     loadJobs();
   }, [page, query, sourcePlatform]);
+
+  useEffect(() => {
+    const nextParams = {};
+
+    if (page > 1) {
+      nextParams.page = String(page);
+    }
+    if (query) {
+      nextParams.q = query;
+    }
+    if (sourcePlatform) {
+      nextParams.source_platform = sourcePlatform;
+    }
+
+    setSearchParams(nextParams, { replace: true });
+  }, [page, query, sourcePlatform, setSearchParams]);
 
   function onSearchSubmit(event) {
     event.preventDefault();
@@ -148,7 +169,7 @@ export function JobsPage() {
               <table className="table table-jobs">
                 <thead>
                   <tr>
-                    <th>ID</th>
+                    <th>SL.No</th>
                     <th>Title</th>
                     <th>Company</th>
                     <th>Preview</th>
@@ -159,9 +180,9 @@ export function JobsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {jobs.map((job) => (
+                  {jobs.map((job, index) => (
                     <tr key={job.id}>
-                      <td>{job.id}</td>
+                      <td>{meta.total - (meta.page - 1) * meta.limit - index}</td>
                       <td>{job.title}</td>
                       <td>{job.company_name}</td>
                       <td className="cell-preview">{jobDescriptionSnippet(job)}</td>
