@@ -68,6 +68,27 @@ async function refreshAccessToken() {
   return refreshPromise;
 }
 
+async function buildAuthHeaders(headers, isFormData) {
+  const nextHeaders = new Headers(headers || {});
+
+  if (!isFormData && !nextHeaders.has("Content-Type")) {
+    nextHeaders.set("Content-Type", "application/json");
+  }
+
+  let accessToken = getAccessToken();
+  const refreshToken = getRefreshToken();
+
+  if (!accessToken && refreshToken) {
+    accessToken = await refreshAccessToken();
+  }
+
+  if (accessToken) {
+    nextHeaders.set("Authorization", `Bearer ${accessToken}`);
+  }
+
+  return nextHeaders;
+}
+
 /**
  * @template T
  * @param {string} path
@@ -76,18 +97,13 @@ async function refreshAccessToken() {
  */
 export async function apiRequest(path, options = {}) {
   const { auth = false, retryOn401 = true, headers, ...rest } = options;
-  const reqHeaders = new Headers(headers || {});
-
   const isFormData = rest.body instanceof FormData;
-  if (!isFormData && !reqHeaders.has("Content-Type")) {
-    reqHeaders.set("Content-Type", "application/json");
-  }
+  const reqHeaders = auth
+    ? await buildAuthHeaders(headers, isFormData)
+    : new Headers(headers || {});
 
-  if (auth) {
-    const accessToken = getAccessToken();
-    if (accessToken) {
-      reqHeaders.set("Authorization", `Bearer ${accessToken}`);
-    }
+  if (!auth && !isFormData && !reqHeaders.has("Content-Type")) {
+    reqHeaders.set("Content-Type", "application/json");
   }
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -97,14 +113,7 @@ export async function apiRequest(path, options = {}) {
 
   if (auth && response.status === 401 && retryOn401) {
     await refreshAccessToken();
-    const retriedHeaders = new Headers(headers || {});
-    if (!isFormData && !retriedHeaders.has("Content-Type")) {
-      retriedHeaders.set("Content-Type", "application/json");
-    }
-    const accessToken = getAccessToken();
-    if (accessToken) {
-      retriedHeaders.set("Authorization", `Bearer ${accessToken}`);
-    }
+    const retriedHeaders = await buildAuthHeaders(headers, isFormData);
 
     const retried = await fetch(`${API_BASE_URL}${path}`, {
       ...rest,
@@ -115,4 +124,3 @@ export async function apiRequest(path, options = {}) {
 
   return parseResponseOrThrow(response);
 }
-

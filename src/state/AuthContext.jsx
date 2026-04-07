@@ -4,7 +4,7 @@ import { AuthContext } from "./authContextObject";
 import {
   clearSessionTokens,
   getRefreshToken,
-  hasSessionTokens,
+  hasRefreshToken,
   setSessionTokens,
 } from "../api/session";
 
@@ -16,7 +16,7 @@ export function AuthProvider({ children }) {
     let active = true;
 
     async function bootstrap() {
-      if (!hasSessionTokens()) {
+      if (!hasRefreshToken()) {
         if (active) {
           setInitializing(false);
         }

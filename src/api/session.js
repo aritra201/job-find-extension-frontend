@@ -9,6 +9,10 @@ export function getRefreshToken() {
   return localStorage.getItem(REFRESH_TOKEN_KEY);
 }
 
+export function hasRefreshToken() {
+  return Boolean(getRefreshToken());
+}
+
 export function setSessionTokens(accessToken, refreshToken) {
   localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
   localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
@@ -22,4 +26,3 @@ export function clearSessionTokens() {
 export function hasSessionTokens() {
   return Boolean(getAccessToken() && getRefreshToken());
 }
-
