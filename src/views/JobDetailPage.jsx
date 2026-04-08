@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getJobById } from "../api/jobsApi";
 import { JobAnalysisPanel } from "../ui/JobAnalysisPanel";
+import { CompanyContactsPanel } from "../ui/CompanyContactsPanel";
 import { OutreachPanel } from "../ui/OutreachPanel";
 import { OrganizedJobDescription } from "../ui/OrganizedJobDescription";
 import { StatusPill } from "../ui/StatusPill";
@@ -137,6 +138,8 @@ export function JobDetailPage() {
         onJobUpdated={reloadJob}
         onAnalysisStatusChange={setAnalysisStatus}
       />
+
+      <CompanyContactsPanel jobId={job.id} />
 
       <OutreachPanel
         jobId={job.id}

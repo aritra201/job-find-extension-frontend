@@ -7,6 +7,7 @@ import { ForgotPasswordPage } from "./views/ForgotPasswordPage.jsx";
 import { JobDetailPage } from "./views/JobDetailPage.jsx";
 import { JobsPage } from "./views/JobsPage.jsx";
 import { LoginPage } from "./views/LoginPage.jsx";
+import { CompanyContactsPage } from "./views/CompanyContactsPage.jsx";
 import { ApplyProfilePage } from "./views/ApplyProfilePage.jsx";
 import { ProfilePage } from "./views/ProfilePage.jsx";
 import { ResumesPage } from "./views/ResumesPage.jsx";
@@ -108,6 +109,10 @@ function App() {
         <Route
           path="jobs/:id"
           element={<JobDetailPage />}
+        />
+        <Route
+          path="company-contacts"
+          element={<CompanyContactsPage />}
         />
         <Route
           path="profile"
