@@ -2,7 +2,7 @@ import { apiRequest } from "./http";
 
 function buildJobsQuery(params = {}) {
   const query = new URLSearchParams();
-  const keys = ["page", "limit", "q", "title", "company_name", "source_platform"];
+  const keys = ["page", "limit", "q", "title", "company_name", "source_platform", "is_applied"];
 
   for (const key of keys) {
     const raw = params[key];
@@ -18,6 +18,10 @@ function buildJobsQuery(params = {}) {
 
 export function getJobs(params = {}) {
   return apiRequest(`/jobs${buildJobsQuery(params)}`, { auth: true });
+}
+
+export function getAppliedJobs(params = {}) {
+  return apiRequest(`/jobs/applied${buildJobsQuery(params)}`, { auth: true });
 }
 
 export function getJobById(id) {
@@ -37,6 +41,14 @@ export function updateJobStatus(id, status) {
     method: "PATCH",
     auth: true,
     body: JSON.stringify({ status }),
+  });
+}
+
+export function updateJobApplication(id, payload) {
+  return apiRequest(`/jobs/${id}/application`, {
+    method: "PATCH",
+    auth: true,
+    body: JSON.stringify(payload),
   });
 }
 

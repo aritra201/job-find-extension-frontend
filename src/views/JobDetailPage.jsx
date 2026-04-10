@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getJobById } from "../api/jobsApi";
+import { getJobById, updateJobApplication } from "../api/jobsApi";
 import { JobAnalysisPanel } from "../ui/JobAnalysisPanel";
 import { OutreachPanel } from "../ui/OutreachPanel";
 import { OrganizedJobDescription } from "../ui/OrganizedJobDescription";
@@ -18,6 +18,8 @@ export function JobDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [analysisStatus, setAnalysisStatus] = useState("");
+  const [applyBusy, setApplyBusy] = useState(false);
+  const [applyMessage, setApplyMessage] = useState("");
 
   const reloadJob = useCallback(async () => {
     if (!id) return;
@@ -63,11 +65,53 @@ export function JobDetailPage() {
     );
   }
 
+  async function handleApplicationToggle() {
+    if (!job?.id || applyBusy) return;
+    setApplyBusy(true);
+    setApplyMessage("");
+    setError("");
+    try {
+      const response = await updateJobApplication(job.id, {
+        is_applied: !job.is_applied,
+      });
+      setJob(response.data);
+      setApplyMessage(
+        response.data?.is_applied
+          ? "Job marked as applied."
+          : "Job removed from applied jobs."
+      );
+    } catch (err) {
+      setError(err.message || "Could not update application status");
+    } finally {
+      setApplyBusy(false);
+    }
+  }
+
   return (
     <section className="section-stack">
       <header className="section-head">
         <h2>Job detail #{job.id}</h2>
         <p>Full captured job payload and lifecycle details (IST time format).</p>
+        <div className="inline-actions">
+          <button
+            className={job.is_applied ? "ghost-btn" : "primary-btn"}
+            type="button"
+            onClick={handleApplicationToggle}
+            disabled={applyBusy}
+          >
+            {applyBusy
+              ? "Saving..."
+              : job.is_applied
+                ? "Remove from applied"
+                : "Mark as applied"}
+          </button>
+          {job.is_applied ? (
+            <Link className="text-btn" to="/app/jobs/applied">
+              View applied jobs
+            </Link>
+          ) : null}
+        </div>
+        {applyMessage ? <p className="success-text">{applyMessage}</p> : null}
       </header>
       <article className="card detail-grid detail-grid-structured">
         <p>
@@ -118,8 +162,14 @@ export function JobDetailPage() {
           <strong>Status:</strong> <StatusPill value={job.status} />
         </p>
         <p>
+          <strong>Applied:</strong> {job.is_applied ? "Yes" : "No"}
+        </p>
+        <p>
           <strong>Created at (IST):</strong>{" "}
           {formatDateTimeIST(job.createdAt || job.created_at)}
+        </p>
+        <p>
+          <strong>Applied at (IST):</strong> {formatValue(formatDateTimeIST(job.applied_date))}
         </p>
         <div>
           <strong>Skills (from intake):</strong>

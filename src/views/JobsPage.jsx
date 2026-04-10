@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { getJobs, retryJobStructure } from "../api/jobsApi";
+import { getAppliedJobs, getJobs, retryJobStructure } from "../api/jobsApi";
 import { JOB_SOURCE_PLATFORMS } from "../constants/enums";
 import { jobDescriptionSnippet } from "../ui/OrganizedJobDescription";
 import { StatusPill } from "../ui/StatusPill";
@@ -8,7 +8,8 @@ import { formatDateTimeIST, formatJobSourceLabel } from "../utils/format";
 
 const PAGE_LIMIT = 10;
 
-export function JobsPage() {
+export function JobsPage({ listMode = "all" }) {
+  const isAppliedMode = listMode === "applied";
   const [searchParams, setSearchParams] = useSearchParams();
   const initialPage = Math.max(1, Number(searchParams.get("page")) || 1);
   const initialQuery = searchParams.get("q") || "";
@@ -33,7 +34,7 @@ export function JobsPage() {
     setLoading(true);
     setError("");
     try {
-      const response = await getJobs({
+      const response = await (isAppliedMode ? getAppliedJobs : getJobs)({
         page,
         limit: PAGE_LIMIT,
         q: query,
@@ -69,7 +70,7 @@ export function JobsPage() {
 
   useEffect(() => {
     loadJobs();
-  }, [page, query, sourcePlatform]);
+  }, [page, query, sourcePlatform, isAppliedMode]);
 
   useEffect(() => {
     const nextParams = {};
@@ -126,12 +127,16 @@ export function JobsPage() {
   return (
     <section className="section-stack">
       <header className="section-head">
-        <h2>Saved Jobs</h2>
-        <p>Track captured jobs and update lifecycle states.</p>
+        <h2>{isAppliedMode ? "Applied Jobs" : "Saved Jobs"}</h2>
+        <p>
+          {isAppliedMode
+            ? "Review the jobs you have already applied to."
+            : "Track captured jobs and update lifecycle states."}
+        </p>
       </header>
 
       <article className="card jobs-table-card">
-        <h3>Job list</h3>
+        <h3>{isAppliedMode ? "Applied job list" : "Job list"}</h3>
         <form className="jobs-controls" onSubmit={onSearchSubmit}>
           <input
             className="input jobs-search-input"
@@ -162,7 +167,9 @@ export function JobsPage() {
 
         {error ? <p className="error-text">{error}</p> : null}
         {loading ? <p>Loading jobs...</p> : null}
-        {!loading && jobs.length === 0 ? <p>No saved jobs yet.</p> : null}
+        {!loading && jobs.length === 0 ? (
+          <p>{isAppliedMode ? "No applied jobs yet." : "No saved jobs yet."}</p>
+        ) : null}
         {!loading && jobs.length > 0 ? (
           <>
             <div className="table-wrap">
@@ -175,7 +182,8 @@ export function JobsPage() {
                     <th>Preview</th>
                     <th>Source</th>
                     <th>Status</th>
-                    <th>Created At (IST)</th>
+                    {!isAppliedMode ? <th>Applied</th> : null}
+                    <th>{isAppliedMode ? "Applied At" : "Captured"}</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
@@ -190,7 +198,26 @@ export function JobsPage() {
                       <td>
                         <StatusPill value={job.status} />
                       </td>
-                      <td>{formatDateTimeIST(job.createdAt || job.created_at)}</td>
+                      {!isAppliedMode ? (
+                        <td>
+                          <span
+                            className={
+                              job.is_applied
+                                ? "applied-flag applied-flag-active"
+                                : "applied-flag"
+                            }
+                          >
+                            {job.is_applied ? "Applied" : "Not applied"}
+                          </span>
+                        </td>
+                      ) : null}
+                      <td>
+                        {formatDateTimeIST(
+                          isAppliedMode
+                            ? job.applied_date
+                            : job.createdAt || job.created_at
+                        )}
+                      </td>
                       <td className="inline-actions">
                         {job.status === "failed" || job.status === "captured" ? (
                           <button

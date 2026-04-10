@@ -4,6 +4,7 @@ import { AppLayout } from "./ui/AppLayout.jsx";
 import { RouteGuard } from "./ui/RouteGuard.jsx";
 import { DashboardPage } from "./views/DashboardPage.jsx";
 import { ForgotPasswordPage } from "./views/ForgotPasswordPage.jsx";
+import { AppliedJobsPage } from "./views/AppliedJobsPage.jsx";
 import { JobDetailPage } from "./views/JobDetailPage.jsx";
 import { JobsPage } from "./views/JobsPage.jsx";
 import { LoginPage } from "./views/LoginPage.jsx";
@@ -104,6 +105,10 @@ function App() {
         <Route
           path="jobs"
           element={<JobsPage />}
+        />
+        <Route
+          path="jobs/applied"
+          element={<AppliedJobsPage />}
         />
         <Route
           path="jobs/:id"

@@ -1228,14 +1228,32 @@ summary {
   text-align: center;
 }
 
-.table-jobs td:nth-child(7) {
+.applied-flag {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.22rem 0.6rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid rgba(84, 109, 130, 0.2);
+  background: rgba(255, 255, 255, 0.58);
+  color: var(--ink-500);
+}
+
+.applied-flag-active {
+  background: rgba(166, 241, 220, 0.54);
+  border-color: rgba(28, 153, 127, 0.35);
+  color: #0c6955;
+}
+
+.table-jobs td:nth-child(8) {
   white-space: nowrap;
   min-width: 13.5rem;
   font-weight: 600;
   color: #1e4d6a;
 }
 
-.table-jobs td:nth-child(8) {
+.table-jobs td:nth-child(9) {
   min-width: 11rem;
   white-space: nowrap;
 }
