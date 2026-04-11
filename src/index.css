@@ -1139,6 +1139,15 @@ label {
   font-weight: 600;
 }
 
+.field-help-text {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink-500);
+}
+
 .input,
 select.input,
 textarea.input {

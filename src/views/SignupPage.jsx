@@ -6,6 +6,11 @@ import { signup } from "../api/authApi";
 import { HIREREACH_LOGO_URL } from "../constants/branding";
 import { useCountryCodes } from "../hooks/useCountryCodes";
 import { PasswordField } from "../ui/PasswordField";
+import {
+  getPhoneNumberHelperText,
+  getPhoneNumberMaxLength,
+  sanitizePhoneNumber,
+} from "../utils/phoneValidation";
 
 export function SignupPage() {
   const navigate = useNavigate();
@@ -14,15 +19,28 @@ export function SignupPage() {
     first_name: "",
     last_name: "",
     email: "",
-    country_code: "",
+    country_code: "+91",
     phone_number: "",
     password: "",
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const phoneMaxLength = getPhoneNumberMaxLength(form.country_code);
 
   function updateField(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
+  }
+
+  function updateCountryCode(value) {
+    setForm((prev) => ({
+      ...prev,
+      country_code: value,
+      phone_number: sanitizePhoneNumber(prev.phone_number, value),
+    }));
+  }
+
+  function updatePhoneNumber(value) {
+    updateField("phone_number", sanitizePhoneNumber(value, form.country_code));
   }
 
   async function handleSubmit(event) {
@@ -37,7 +55,7 @@ export function SignupPage() {
         phone_number: form.phone_number || undefined,
       };
       const response = await signup(payload);
-      toast.success(response.message || "Signup successful. Please verify your email.");
+      toast.success(response.message || "Signup complete. Please verify your account from the email we sent.");
       setTimeout(() => {
         navigate("/login", { replace: true });
       }, 1200);
@@ -98,7 +116,7 @@ export function SignupPage() {
             Country code
             <select
               className="input"
-              onChange={(event) => updateField("country_code", event.target.value)}
+              onChange={(event) => updateCountryCode(event.target.value)}
               value={form.country_code}
             >
               <option value="">{countryCodeLoading ? "Loading..." : "Select country code"}</option>
@@ -117,9 +135,13 @@ export function SignupPage() {
             Phone number
             <input
               className="input"
-              onChange={(event) => updateField("phone_number", event.target.value)}
+              inputMode="numeric"
+              maxLength={phoneMaxLength}
+              onChange={(event) => updatePhoneNumber(event.target.value)}
+              placeholder={form.country_code === "+91" ? "Enter 10 digit phone number" : "Enter phone number"}
               value={form.phone_number}
             />
+            <span className="field-help-text">{getPhoneNumberHelperText(form.country_code)}</span>
           </label>
           <PasswordField
             label="Password"

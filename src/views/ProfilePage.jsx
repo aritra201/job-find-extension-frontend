@@ -2,6 +2,11 @@ import { useState } from "react";
 import { updateProfile } from "../api/authApi";
 import { useCountryCodes } from "../hooks/useCountryCodes";
 import { useAuth } from "../state/useAuth";
+import {
+  getPhoneNumberHelperText,
+  getPhoneNumberMaxLength,
+  sanitizePhoneNumber,
+} from "../utils/phoneValidation";
 
 export function ProfilePage() {
   const { countryCodes, loading: countryCodeLoading, error: countryCodeError } = useCountryCodes();
@@ -15,6 +20,7 @@ export function ProfilePage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const phoneMaxLength = getPhoneNumberMaxLength(form.country_code);
 
   const countryOptions = [...countryCodes];
   if (
@@ -31,6 +37,18 @@ export function ProfilePage() {
 
   function updateField(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
+  }
+
+  function updateCountryCode(value) {
+    setForm((prev) => ({
+      ...prev,
+      country_code: value,
+      phone_number: sanitizePhoneNumber(prev.phone_number, value),
+    }));
+  }
+
+  function updatePhoneNumber(value) {
+    updateField("phone_number", sanitizePhoneNumber(value, form.country_code));
   }
 
   async function handleSubmit(event) {
@@ -85,7 +103,7 @@ export function ProfilePage() {
           Country code
           <select
             className="input"
-            onChange={(event) => updateField("country_code", event.target.value)}
+            onChange={(event) => updateCountryCode(event.target.value)}
             value={form.country_code}
           >
             <option value="">{countryCodeLoading ? "Loading..." : "Select country code"}</option>
@@ -104,9 +122,13 @@ export function ProfilePage() {
           Phone number
           <input
             className="input"
-            onChange={(event) => updateField("phone_number", event.target.value)}
+            inputMode="numeric"
+            maxLength={phoneMaxLength}
+            onChange={(event) => updatePhoneNumber(event.target.value)}
+            placeholder={form.country_code === "+91" ? "Enter 10 digit phone number" : "Enter phone number"}
             value={form.phone_number}
           />
+          <span className="field-help-text">{getPhoneNumberHelperText(form.country_code)}</span>
         </label>
         {message ? <p className="success-text">{message}</p> : null}
         {error ? <p className="error-text">{error}</p> : null}
