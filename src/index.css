@@ -366,11 +366,13 @@ label {
 .content-panel {
   display: grid;
   gap: 1rem;
+  min-width: 0;
 }
 
 .section-stack {
   display: grid;
   gap: 1rem;
+  min-width: 0;
 }
 
 .section-head {
@@ -389,6 +391,7 @@ label {
   border: 1px solid var(--line);
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.09));
   padding: 1rem;
+  min-width: 0;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow: var(--shadow-soft);
@@ -421,7 +424,11 @@ label {
 }
 
 .table-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
+  overflow-y: hidden;
   border-radius: 0.9rem;
   border: 1px solid rgba(12, 28, 48, 0.11);
   background: rgba(255, 255, 255, 0.38);
