@@ -7,6 +7,8 @@ import { OrganizedJobDescription } from "../ui/OrganizedJobDescription";
 import { StatusPill } from "../ui/StatusPill";
 import { formatDateTimeIST, formatJobSourceLabel } from "../utils/format";
 
+const JOB_STATUS_POLL_MS = 2800;
+
 function formatValue(value) {
   if (value === null || value === undefined || value === "") return "N/A";
   return String(value);
@@ -46,6 +48,16 @@ export function JobDetailPage() {
     }
     loadJob();
   }, [id]);
+
+  useEffect(() => {
+    if (job?.status !== "processing") {
+      return undefined;
+    }
+    const timer = window.setInterval(() => {
+      reloadJob();
+    }, JOB_STATUS_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [job?.status, reloadJob]);
 
   if (loading) {
     return <p>Loading job detail...</p>;

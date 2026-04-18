@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { deleteResume, getResumeById, getResumes, uploadResume } from "../api/resumeApi";
 import { StatusPill } from "../ui/StatusPill";
 import { bytesToSize } from "../utils/format";
+
+const STATUS_POLL_MS = 2800;
 
 export function ResumesPage() {
   const [resumes, setResumes] = useState([]);
@@ -15,8 +17,10 @@ export function ResumesPage() {
   const [error, setError] = useState("");
   const [confirmTarget, setConfirmTarget] = useState(null);
 
-  async function loadResumes() {
-    setLoading(true);
+  const loadResumes = useCallback(async ({ silent } = {}) => {
+    if (!silent) {
+      setLoading(true);
+    }
     setError("");
     try {
       const response = await getResumes();
@@ -24,15 +28,41 @@ export function ResumesPage() {
     } catch (err) {
       const message = err.message || "Could not load resumes";
       setError(message);
-      toast.error(message);
+      if (!silent) {
+        toast.error(message);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
-  }
+  }, []);
 
   useEffect(() => {
     loadResumes();
-  }, []);
+  }, [loadResumes]);
+
+  useEffect(() => {
+    const needsPoll = resumes.some(
+      (r) => r.status === "processing" || r.status === "uploaded"
+    );
+    if (!needsPoll) {
+      return undefined;
+    }
+    const timer = window.setInterval(() => {
+      loadResumes({ silent: true });
+    }, STATUS_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [resumes, loadResumes]);
+
+  useEffect(() => {
+    setSelectedResume((prev) => {
+      if (!prev) return prev;
+      const row = resumes.find((r) => r.id === prev.id);
+      if (!row) return prev;
+      return { ...prev, ...row };
+    });
+  }, [resumes]);
 
   async function handleUpload(event) {
     event.preventDefault();
