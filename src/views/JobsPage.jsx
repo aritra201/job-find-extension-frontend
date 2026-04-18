@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { getAppliedJobs, getJobs, retryJobStructure } from "../api/jobsApi";
 import { JOB_SOURCE_PLATFORMS } from "../constants/enums";
@@ -7,6 +7,7 @@ import { StatusPill } from "../ui/StatusPill";
 import { formatDateTimeIST, formatJobSourceLabel } from "../utils/format";
 
 const PAGE_LIMIT = 10;
+const JOB_STATUS_POLL_MS = 2800;
 
 export function JobsPage({ listMode = "all" }) {
   const isAppliedMode = listMode === "applied";
@@ -30,47 +31,65 @@ export function JobsPage({ listMode = "all" }) {
   });
   const [retryBusyId, setRetryBusyId] = useState(null);
 
-  async function loadJobs() {
-    setLoading(true);
-    setError("");
-    try {
-      const response = await (isAppliedMode ? getAppliedJobs : getJobs)({
-        page,
-        limit: PAGE_LIMIT,
-        q: query,
-        source_platform: sourcePlatform,
-      });
-      const payload = response.data;
-
-      if (Array.isArray(payload)) {
-        setJobs(payload);
-        setMeta({
-          page: 1,
-          limit: payload.length || PAGE_LIMIT,
-          total: payload.length,
-          total_pages: 1,
-        });
-        return;
+  const loadJobs = useCallback(
+    async ({ silent } = {}) => {
+      if (!silent) {
+        setLoading(true);
       }
+      setError("");
+      try {
+        const response = await (isAppliedMode ? getAppliedJobs : getJobs)({
+          page,
+          limit: PAGE_LIMIT,
+          q: query,
+          source_platform: sourcePlatform,
+        });
+        const payload = response.data;
 
-      const items = Array.isArray(payload?.items) ? payload.items : [];
-      setJobs(items);
-      setMeta({
-        page: Number(payload?.page || page),
-        limit: Number(payload?.limit || PAGE_LIMIT),
-        total: Number(payload?.total || 0),
-        total_pages: Math.max(1, Number(payload?.total_pages || 1)),
-      });
-    } catch (err) {
-      setError(err.message || "Could not load jobs");
-    } finally {
-      setLoading(false);
-    }
-  }
+        if (Array.isArray(payload)) {
+          setJobs(payload);
+          setMeta({
+            page: 1,
+            limit: payload.length || PAGE_LIMIT,
+            total: payload.length,
+            total_pages: 1,
+          });
+          return;
+        }
+
+        const items = Array.isArray(payload?.items) ? payload.items : [];
+        setJobs(items);
+        setMeta({
+          page: Number(payload?.page || page),
+          limit: Number(payload?.limit || PAGE_LIMIT),
+          total: Number(payload?.total || 0),
+          total_pages: Math.max(1, Number(payload?.total_pages || 1)),
+        });
+      } catch (err) {
+        setError(err.message || "Could not load jobs");
+      } finally {
+        if (!silent) {
+          setLoading(false);
+        }
+      }
+    },
+    [page, query, sourcePlatform, isAppliedMode]
+  );
 
   useEffect(() => {
     loadJobs();
-  }, [page, query, sourcePlatform, isAppliedMode]);
+  }, [loadJobs]);
+
+  useEffect(() => {
+    const needsPoll = jobs.some((j) => j.status === "processing");
+    if (!needsPoll) {
+      return undefined;
+    }
+    const timer = window.setInterval(() => {
+      loadJobs({ silent: true });
+    }, JOB_STATUS_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [jobs, loadJobs]);
 
   useEffect(() => {
     const nextParams = {};
