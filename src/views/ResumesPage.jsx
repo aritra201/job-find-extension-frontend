@@ -134,14 +134,14 @@ export function ResumesPage() {
   }
 
   return (
-    <section className="section-stack">
+    <section className="section-stack resumes-page">
       <header className="section-head">
         <h2>Resumes</h2>
         <p>Upload and monitor parsing lifecycle with backend status flags.</p>
       </header>
 
       <form
-        className="card form-grid form-grid-two-col"
+        className="card form-grid form-grid-two-col resumes-upload-form"
         onSubmit={handleUpload}
       >
         <label>
@@ -176,13 +176,13 @@ export function ResumesPage() {
         </button>
       </form>
 
-      <article className="card">
+      <article className="card resumes-list-card">
         <h3>Resume list</h3>
         {loading ? <p>Loading resumes...</p> : null}
         {!loading && resumes.length === 0 ? <p>No resumes uploaded yet.</p> : null}
         {!loading && resumes.length > 0 ? (
-          <div className="table-wrap">
-            <table className="table">
+          <div className="table-wrap resumes-table-wrap">
+            <table className="table resumes-table">
               <thead>
                 <tr>
                   <th>ID</th>
@@ -195,27 +195,31 @@ export function ResumesPage() {
               <tbody>
                 {resumes.map((resume) => (
                   <tr key={resume.id}>
-                    <td>{resume.id}</td>
-                    <td>{resume.file_name}</td>
-                    <td>
+                    <td data-label="ID">{resume.id}</td>
+                    <td className="resumes-col-name" data-label="Name">
+                      {resume.file_name}
+                    </td>
+                    <td data-label="Status">
                       <StatusPill value={resume.status} />
                     </td>
-                    <td>{bytesToSize(resume.file_size)}</td>
-                    <td className="inline-actions">
-                      <button
-                        className="text-btn"
-                        onClick={() => handleInspect(resume.id)}
-                        type="button"
-                      >
-                        View
-                      </button>
-                      <button
-                        className="text-btn text-btn-danger"
-                        onClick={() => openDeleteModal(resume)}
-                        type="button"
-                      >
-                        Delete
-                      </button>
+                    <td data-label="Size">{bytesToSize(resume.file_size)}</td>
+                    <td className="inline-actions resumes-col-actions" data-label="Actions">
+                      <span className="resumes-action-btns">
+                        <button
+                          className="text-btn"
+                          onClick={() => handleInspect(resume.id)}
+                          type="button"
+                        >
+                          View
+                        </button>
+                        <button
+                          className="text-btn text-btn-danger"
+                          onClick={() => openDeleteModal(resume)}
+                          type="button"
+                        >
+                          Delete
+                        </button>
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -226,15 +230,16 @@ export function ResumesPage() {
       </article>
 
       {selectedResume ? (
-        <article className="card">
+        <article className="card resumes-detail-card">
           <h3>Resume detail #{selectedResume.id}</h3>
           <p>
             <strong>Type:</strong> {selectedResume.file_type || "Unknown"}
           </p>
-          <p>
+          <p className="resumes-detail-url-row">
             <strong>URL:</strong>{" "}
             {selectedResume.file_url ? (
               <a
+                className="resumes-file-link"
                 href={selectedResume.file_url}
                 rel="noreferrer"
                 target="_blank"
