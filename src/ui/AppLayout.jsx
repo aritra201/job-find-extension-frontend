@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { HIREREACH_LOGO_URL } from "../constants/branding";
 import { useAuth } from "../state/useAuth";
+import { ResumeUploadPromptModal } from "./ResumeUploadPromptModal";
 
 const navItems = [
   { to: "/app/dashboard", label: "Dashboard" },
@@ -70,6 +71,8 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
+
+      <ResumeUploadPromptModal user={user} />
     </div>
   );
 }

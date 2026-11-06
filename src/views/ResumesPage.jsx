@@ -177,7 +177,7 @@ export function ResumesPage() {
       </form>
 
       <article className="card resumes-list-card">
-        <h3>Resume list</h3>
+        <h3>Resume</h3>
         {loading ? <p>Loading resumes...</p> : null}
         {!loading && resumes.length === 0 ? <p>No resumes uploaded yet.</p> : null}
         {!loading && resumes.length > 0 ? (

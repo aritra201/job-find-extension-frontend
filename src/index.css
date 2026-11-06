@@ -1005,10 +1005,72 @@ body {
   position: relative;
 }
 
-.card::before,
-.hero-panel::before,
-.kpi-card::before,
-.auth-card::before,
+.resume-upload-modal-backdrop {
+  z-index: 1100;
+}
+
+.resume-upload-modal-card {
+  max-width: 520px;
+  /* Solid-ish panel so body copy and links meet contrast on the blurred dashboard */
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.97), rgba(246, 251, 255, 0.94));
+  border: 1px solid rgba(12, 28, 48, 0.14);
+  box-shadow: 0 24px 52px rgba(2, 10, 21, 0.22);
+  color: var(--ink-900);
+}
+
+.resume-upload-modal-card .muted {
+  color: var(--ink-700);
+  font-weight: 500;
+}
+
+.resume-upload-modal-card a {
+  color: #0a5f78;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.resume-upload-modal-card a:hover {
+  color: var(--ink-950);
+}
+
+.resume-upload-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.resume-upload-modal-header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+
+.resume-upload-modal-close {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.45rem;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--ink-700);
+  background: rgba(12, 28, 48, 0.08);
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.resume-upload-modal-close:hover {
+  background: rgba(12, 28, 48, 0.14);
+  color: var(--ink-900);
+}
+
+.resume-upload-modal-actions {
+  justify-content: flex-end;
+}
+
 .modal-card::before {
   content: "";
   position: absolute;

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getMe, login as loginRequest, logout as logoutRequest } from "../api/authApi";
 import { AuthContext } from "./authContextObject";
 import {
+  clearResumeUploadPromptDismissed,
   clearSessionTokens,
   getRefreshToken,
   hasRefreshToken,
@@ -82,11 +83,13 @@ export function AuthProvider({ children }) {
           // Ignore logout call errors because local state is source of truth.
         } finally {
           clearSessionTokens();
+          clearResumeUploadPromptDismissed();
           setUser(null);
         }
       },
       clearAuth() {
         clearSessionTokens();
+        clearResumeUploadPromptDismissed();
         setUser(null);
       },
       async reloadUser() {
