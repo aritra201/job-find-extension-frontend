@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { HIREREACH_LOGO_URL } from "../constants/branding";
+import { GoogleAuthButtons } from "../components/GoogleAuthButtons";
 import { useAuth } from "../state/useAuth";
 import { PasswordField } from "../ui/PasswordField";
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, completeSessionFromAuthPayload } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -33,20 +34,30 @@ export function LoginPage() {
     <div className="auth-shell">
       <section className="auth-card auth-card-elevated">
         <div className="auth-brand-row">
-          <img
-            alt="HireReach logo"
-            className="auth-brand-logo"
-            src={HIREREACH_LOGO_URL}
-          />
+          <img alt="HireReach logo" className="auth-brand-logo" src={HIREREACH_LOGO_URL} />
           <p className="eyebrow">HireReach</p>
         </div>
         <p className="eyebrow">HireReach Login</p>
         <h1>Step into strategic job search</h1>
         <p className="muted">Use your account to manage resumes and saved jobs.</p>
-        <form
-          className="form-grid"
-          onSubmit={handleSubmit}
-        >
+
+        <GoogleAuthButtons
+          intent="signin"
+          onError={(err) => setError(err.message)}
+          onSuccess={(data) => {
+            setError("");
+            completeSessionFromAuthPayload(data);
+            const fallback = "/app/dashboard";
+            const nextPath = location.state?.from || fallback;
+            navigate(nextPath, { replace: true });
+          }}
+        />
+
+        <p className="muted" style={{ textAlign: "center", margin: "12px 0" }}>
+          or sign in with email
+        </p>
+
+        <form className="form-grid" onSubmit={handleSubmit}>
           <label>
             Email
             <input
@@ -66,21 +77,15 @@ export function LoginPage() {
             value={password}
           />
           {error ? <p className="error-text">{error}</p> : null}
-          <button
-            className="primary-btn"
-            disabled={loading}
-            type="submit"
-          >
+          <button className="primary-btn" disabled={loading} type="submit">
             {loading ? "Signing in..." : "Login"}
           </button>
         </form>
         <div className="auth-links">
           <Link to="/signup">Create account</Link>
           <Link to="/forgot-password">Forgot password</Link>
-          <Link to="/verify-email">Verify email</Link>
         </div>
       </section>
     </div>
   );
 }
-

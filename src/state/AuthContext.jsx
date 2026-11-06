@@ -62,6 +62,16 @@ export function AuthProvider({ children }) {
         setUser(response?.data?.user || null);
         return response;
       },
+      /** OAuth / OTP signup: persist tokens + user without password login. */
+      completeSessionFromAuthPayload(payload) {
+        const accessToken = payload?.accessToken;
+        const refreshToken = payload?.refreshToken;
+        if (!accessToken || !refreshToken) {
+          throw new Error("Missing auth token response");
+        }
+        setSessionTokens(accessToken, refreshToken);
+        setUser(payload?.user || null);
+      },
       async logout() {
         const refreshToken = getRefreshToken();
         try {
