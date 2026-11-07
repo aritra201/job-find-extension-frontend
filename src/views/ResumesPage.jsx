@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { deleteResume, getResumeById, getResumes, startResumeParse, uploadResume } from "../api/resumeApi";
+import { deleteResume, getResumeById, getResumes, uploadResume } from "../api/resumeApi";
+import { useAiGatedResumeParse } from "../hooks/useAiGatedResumeParse";
+import { AiKeyInvalidModal, AiKeySetupModal } from "../ui/AiKeyModals";
 import { ResumeExtractChoice } from "../ui/ResumeExtractChoice";
 import { StatusPill } from "../ui/StatusPill";
 import { bytesToSize } from "../utils/format";
@@ -22,7 +24,8 @@ export function ResumesPage() {
   const [error, setError] = useState("");
   const [confirmTarget, setConfirmTarget] = useState(null);
   const [postUploadResume, setPostUploadResume] = useState(null);
-  const [parsingId, setParsingId] = useState(null);
+  const [postUploadAiOverlay, setPostUploadAiOverlay] = useState(false);
+  const aiGate = useAiGatedResumeParse();
 
   const loadResumes = useCallback(async ({ silent } = {}) => {
     if (!silent) {
@@ -96,18 +99,10 @@ export function ResumesPage() {
   }
 
   async function handleExtract(resume) {
-    setParsingId(resume.id);
     setError("");
-    try {
-      const response = await startResumeParse(resume.id);
-      toast.success(response.message || "Resume extraction started");
+    const result = await aiGate.requestParse(resume.id);
+    if (result) {
       await loadResumes();
-    } catch (err) {
-      const message = err.message || "Extraction could not start";
-      setError(message);
-      toast.error(message);
-    } finally {
-      setParsingId(null);
     }
   }
 
@@ -233,11 +228,11 @@ export function ResumesPage() {
                         {canExtractResume(resume) ? (
                           <button
                             className="primary-btn resumes-extract-btn"
-                            disabled={parsingId === resume.id}
+                            disabled={aiGate.busy}
                             onClick={() => handleExtract(resume)}
                             type="button"
                           >
-                            {parsingId === resume.id
+                            {aiGate.busy
                               ? "Starting…"
                               : resume.status === "failed"
                                 ? "Retry extract"
@@ -301,11 +296,17 @@ export function ResumesPage() {
 
       {postUploadResume ? (
         <div className="modal-backdrop resume-upload-modal-backdrop" role="presentation">
-          <div aria-modal="true" className="modal-card resume-upload-modal-card" role="dialog">
+          <div
+            aria-modal="true"
+            className={`modal-card resume-upload-modal-card${postUploadAiOverlay ? " resume-upload-modal-card--hidden" : ""}`}
+            role="dialog"
+          >
             <h3>Extract resume data?</h3>
             <ResumeExtractChoice
+              onAiOverlayChange={setPostUploadAiOverlay}
               onSkip={({ extracted } = {}) => {
                 setPostUploadResume(null);
+                setPostUploadAiOverlay(false);
                 if (extracted) {
                   loadResumes({ silent: true });
                 }
@@ -314,6 +315,24 @@ export function ResumesPage() {
             />
           </div>
         </div>
+      ) : null}
+
+      {aiGate.setupOpen ? (
+        <AiKeySetupModal
+          onClose={aiGate.closeSetup}
+          onSaved={async () => {
+            const result = await aiGate.onKeysSaved();
+            if (result) await loadResumes({ silent: true });
+          }}
+        />
+      ) : null}
+
+      {aiGate.invalidOpen ? (
+        <AiKeyInvalidModal
+          message={aiGate.invalidMessage}
+          onClose={aiGate.closeInvalid}
+          onEditKeys={aiGate.openEditFromInvalid}
+        />
       ) : null}
 
       {confirmTarget ? (

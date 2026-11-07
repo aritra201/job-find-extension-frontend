@@ -18,6 +18,7 @@ export function ResumeUploadPromptModal({ user }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [uploadedResume, setUploadedResume] = useState(null);
+  const [aiOverlayActive, setAiOverlayActive] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -101,7 +102,7 @@ export function ResumeUploadPromptModal({ user }) {
       <div
         aria-labelledby="resume-upload-modal-title"
         aria-modal="true"
-        className="modal-card resume-upload-modal-card"
+        className={`modal-card resume-upload-modal-card${aiOverlayActive ? " resume-upload-modal-card--hidden" : ""}`}
         role="dialog"
       >
         <div className="resume-upload-modal-header">
@@ -119,7 +120,11 @@ export function ResumeUploadPromptModal({ user }) {
         </div>
 
         {uploadedResume ? (
-          <ResumeExtractChoice onSkip={finishAfterUpload} resume={uploadedResume} />
+          <ResumeExtractChoice
+            onAiOverlayChange={setAiOverlayActive}
+            onSkip={finishAfterUpload}
+            resume={uploadedResume}
+          />
         ) : (
           <>
             <p className="muted" style={{ margin: 0 }}>

@@ -1,46 +1,69 @@
-import { useState } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { toast } from "react-toastify";
-import { startResumeParse } from "../api/resumeApi";
+import { AiKeyInvalidModal, AiKeySetupModal } from "./AiKeyModals";
+import { useAiGatedResumeParse } from "../hooks/useAiGatedResumeParse";
 
 /**
  * Post-upload step: start AI resume extraction or skip (parse later from Resumes).
  */
-export function ResumeExtractChoice({ resume, onSkip, skipLabel = "Skip for now" }) {
-  const [extracting, setExtracting] = useState(false);
+export function ResumeExtractChoice({ resume, onSkip, skipLabel = "Skip for now", onAiOverlayChange }) {
+  const aiGate = useAiGatedResumeParse();
+
+  useEffect(() => {
+    onAiOverlayChange?.(aiGate.setupOpen || aiGate.invalidOpen);
+  }, [aiGate.setupOpen, aiGate.invalidOpen, onAiOverlayChange]);
 
   if (!resume?.id) {
     return null;
   }
 
   async function handleExtract() {
-    setExtracting(true);
-    try {
-      const response = await startResumeParse(resume.id);
-      toast.success(response.message || "Resume extraction started");
+    const result = await aiGate.requestParse(resume.id);
+    if (result) {
       onSkip?.({ extracted: true });
-    } catch (err) {
-      toast.error(err.message || "Could not start extraction");
-    } finally {
-      setExtracting(false);
+    }
+  }
+
+  async function handleKeysSaved() {
+    const result = await aiGate.onKeysSaved();
+    if (result) {
+      onSkip?.({ extracted: true });
     }
   }
 
   return (
-    <div className="form-grid">
-      <p className="muted" style={{ margin: 0 }}>
-        <strong>{resume.file_name}</strong> was uploaded. Extract structured data so HireReach can match
-        jobs to your experience, or skip and do it later from the{" "}
-        <Link to="/app/resumes">Resumes</Link> page.
-      </p>
-      <div className="modal-actions resume-upload-modal-actions">
-        <button className="ghost-btn" disabled={extracting} onClick={() => onSkip?.({ extracted: false })} type="button">
-          {skipLabel}
-        </button>
-        <button className="primary-btn" disabled={extracting} onClick={handleExtract} type="button">
-          {extracting ? "Starting…" : "Extract for job search"}
-        </button>
+    <>
+      <div className="form-grid">
+        <p className="muted" style={{ margin: 0 }}>
+          <strong>{resume.file_name}</strong> was uploaded. Extract structured data so HireReach can match
+          jobs to your experience, or skip and do it later from the{" "}
+          <Link to="/app/resumes">Resumes</Link> page.
+        </p>
+        <div className="modal-actions resume-upload-modal-actions">
+          <button
+            className="ghost-btn"
+            disabled={aiGate.busy}
+            onClick={() => onSkip?.({ extracted: false })}
+            type="button"
+          >
+            {skipLabel}
+          </button>
+          <button className="primary-btn" disabled={aiGate.busy} onClick={handleExtract} type="button">
+            {aiGate.busy ? "Starting…" : "Extract for job search"}
+          </button>
+        </div>
       </div>
-    </div>
+
+      {aiGate.setupOpen ? (
+        <AiKeySetupModal onClose={aiGate.closeSetup} onSaved={handleKeysSaved} />
+      ) : null}
+      {aiGate.invalidOpen ? (
+        <AiKeyInvalidModal
+          message={aiGate.invalidMessage}
+          onClose={aiGate.closeInvalid}
+          onEditKeys={aiGate.openEditFromInvalid}
+        />
+      ) : null}
+    </>
   );
 }

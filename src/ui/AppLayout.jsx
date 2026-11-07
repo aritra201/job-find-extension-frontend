@@ -10,6 +10,7 @@ const navItems = [
   { to: "/app/jobs/applied", label: "Applied Jobs" },
   { to: "/app/apply-profile", label: "Apply Profile" },
   { to: "/app/profile", label: "Profile" },
+  { to: "/app/api-keys", label: "API Key Config" },
 ];
 
 export function AppLayout() {
