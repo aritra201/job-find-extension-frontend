@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { HIREREACH_LOGO_URL } from "../constants/branding";
 import { useAuth } from "../state/useAuth";
+import { ResumeUploadPromptModal } from "./ResumeUploadPromptModal";
 
 const navItems = [
   { to: "/app/dashboard", label: "Dashboard" },
@@ -9,6 +10,7 @@ const navItems = [
   { to: "/app/jobs/applied", label: "Applied Jobs" },
   { to: "/app/apply-profile", label: "Apply Profile" },
   { to: "/app/profile", label: "Profile" },
+  { to: "/app/api-keys", label: "API Key Config" },
 ];
 
 export function AppLayout() {
@@ -70,6 +72,8 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
+
+      <ResumeUploadPromptModal user={user} />
     </div>
   );
 }

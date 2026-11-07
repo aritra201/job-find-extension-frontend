@@ -1,7 +1,23 @@
 import { apiRequest } from "./http";
 
-export function signup(payload) {
-  return apiRequest("/auth/signup", {
+/** Step 1: { email, password } — sends OTP */
+export function signupStart(payload) {
+  return apiRequest("/auth/signup/start", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+/** Step 2: { email, otp } — creates account + returns tokens */
+export function signupVerifyOtp(payload) {
+  return apiRequest("/auth/signup/verify-otp", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function authWithGoogle(payload) {
+  return apiRequest("/auth/google", {
     method: "POST",
     body: JSON.stringify(payload),
   });
@@ -55,6 +71,15 @@ export function logout(payload) {
 export function updateProfile(payload) {
   return apiRequest("/auth/profile", {
     method: "PATCH",
+    auth: true,
+    body: JSON.stringify(payload),
+  });
+}
+
+/** Set or change password. Omit old_password when account has no password yet (Google-only). */
+export function changePassword(payload) {
+  return apiRequest("/auth/change-password", {
+    method: "POST",
     auth: true,
     body: JSON.stringify(payload),
   });

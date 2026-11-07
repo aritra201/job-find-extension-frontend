@@ -10,9 +10,11 @@ import { JobsPage } from "./views/JobsPage.jsx";
 import { LoginPage } from "./views/LoginPage.jsx";
 import { ApplyProfilePage } from "./views/ApplyProfilePage.jsx";
 import { ProfilePage } from "./views/ProfilePage.jsx";
+import { ApiKeyConfigPage } from "./views/ApiKeyConfigPage.jsx";
 import { ResumesPage } from "./views/ResumesPage.jsx";
 import { ResetPasswordPage } from "./views/ResetPasswordPage.jsx";
 import { SignupPage } from "./views/SignupPage.jsx";
+import { SignupVerifyPage } from "./views/SignupVerifyPage.jsx";
 import { VerifyEmailPage } from "./views/VerifyEmailPage.jsx";
 
 function PublicRoute({ children }) {
@@ -58,6 +60,14 @@ function App() {
         element={
           <PublicRoute>
             <SignupPage />
+          </PublicRoute>
+        }
+      />
+      <Route
+        path="/signup/verify"
+        element={
+          <PublicRoute>
+            <SignupVerifyPage />
           </PublicRoute>
         }
       />
@@ -117,6 +127,10 @@ function App() {
         <Route
           path="profile"
           element={<ProfilePage />}
+        />
+        <Route
+          path="api-keys"
+          element={<ApiKeyConfigPage />}
         />
         <Route
           path="apply-profile"

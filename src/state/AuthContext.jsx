@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getMe, login as loginRequest, logout as logoutRequest } from "../api/authApi";
 import { AuthContext } from "./authContextObject";
 import {
+  clearResumeUploadPromptDismissed,
   clearSessionTokens,
   getRefreshToken,
   hasRefreshToken,
@@ -62,6 +63,16 @@ export function AuthProvider({ children }) {
         setUser(response?.data?.user || null);
         return response;
       },
+      /** OAuth / OTP signup: persist tokens + user without password login. */
+      completeSessionFromAuthPayload(payload) {
+        const accessToken = payload?.accessToken;
+        const refreshToken = payload?.refreshToken;
+        if (!accessToken || !refreshToken) {
+          throw new Error("Missing auth token response");
+        }
+        setSessionTokens(accessToken, refreshToken);
+        setUser(payload?.user || null);
+      },
       async logout() {
         const refreshToken = getRefreshToken();
         try {
@@ -72,11 +83,13 @@ export function AuthProvider({ children }) {
           // Ignore logout call errors because local state is source of truth.
         } finally {
           clearSessionTokens();
+          clearResumeUploadPromptDismissed();
           setUser(null);
         }
       },
       clearAuth() {
         clearSessionTokens();
+        clearResumeUploadPromptDismissed();
         setUser(null);
       },
       async reloadUser() {

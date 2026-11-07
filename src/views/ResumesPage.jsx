@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { deleteResume, getResumeById, getResumes, uploadResume } from "../api/resumeApi";
+import { useAiGatedResumeParse } from "../hooks/useAiGatedResumeParse";
+import { AiKeyInvalidModal, AiKeySetupModal } from "../ui/AiKeyModals";
+import { ResumeExtractChoice } from "../ui/ResumeExtractChoice";
 import { StatusPill } from "../ui/StatusPill";
 import { bytesToSize } from "../utils/format";
 
 const STATUS_POLL_MS = 2800;
+
+function canExtractResume(resume) {
+  return resume.status === "uploaded" || resume.status === "failed";
+}
 
 export function ResumesPage() {
   const [resumes, setResumes] = useState([]);
@@ -16,6 +23,9 @@ export function ResumesPage() {
   const [fileName, setFileName] = useState("");
   const [error, setError] = useState("");
   const [confirmTarget, setConfirmTarget] = useState(null);
+  const [postUploadResume, setPostUploadResume] = useState(null);
+  const [postUploadAiOverlay, setPostUploadAiOverlay] = useState(false);
+  const aiGate = useAiGatedResumeParse();
 
   const loadResumes = useCallback(async ({ silent } = {}) => {
     if (!silent) {
@@ -43,9 +53,7 @@ export function ResumesPage() {
   }, [loadResumes]);
 
   useEffect(() => {
-    const needsPoll = resumes.some(
-      (r) => r.status === "processing" || r.status === "uploaded"
-    );
+    const needsPoll = resumes.some((r) => r.status === "processing");
     if (!needsPoll) {
       return undefined;
     }
@@ -79,6 +87,7 @@ export function ResumesPage() {
       toast.success(response.message || "Resume uploaded");
       setFile(null);
       setFileName("");
+      setPostUploadResume(response.data || null);
       await loadResumes();
     } catch (err) {
       const message = err.message || "Upload failed";
@@ -86,6 +95,14 @@ export function ResumesPage() {
       toast.error(message);
     } finally {
       setUploading(false);
+    }
+  }
+
+  async function handleExtract(resume) {
+    setError("");
+    const result = await aiGate.requestParse(resume.id);
+    if (result) {
+      await loadResumes();
     }
   }
 
@@ -137,7 +154,10 @@ export function ResumesPage() {
     <section className="section-stack resumes-page">
       <header className="section-head">
         <h2>Resumes</h2>
-        <p>Upload and monitor parsing lifecycle with backend status flags.</p>
+        <p>
+          Upload a file anytime. Extraction for job search is manual—use Extract after upload or from the
+          list below.
+        </p>
       </header>
 
       <form
@@ -177,7 +197,7 @@ export function ResumesPage() {
       </form>
 
       <article className="card resumes-list-card">
-        <h3>Resume list</h3>
+        <h3>Resume</h3>
         {loading ? <p>Loading resumes...</p> : null}
         {!loading && resumes.length === 0 ? <p>No resumes uploaded yet.</p> : null}
         {!loading && resumes.length > 0 ? (
@@ -205,6 +225,20 @@ export function ResumesPage() {
                     <td data-label="Size">{bytesToSize(resume.file_size)}</td>
                     <td className="inline-actions resumes-col-actions" data-label="Actions">
                       <span className="resumes-action-btns">
+                        {canExtractResume(resume) ? (
+                          <button
+                            className="primary-btn resumes-extract-btn"
+                            disabled={aiGate.busy}
+                            onClick={() => handleExtract(resume)}
+                            type="button"
+                          >
+                            {aiGate.busy
+                              ? "Starting…"
+                              : resume.status === "failed"
+                                ? "Retry extract"
+                                : "Extract data"}
+                          </button>
+                        ) : null}
                         <button
                           className="text-btn"
                           onClick={() => handleInspect(resume.id)}
@@ -260,21 +294,61 @@ export function ResumesPage() {
         </article>
       ) : null}
 
-      {confirmTarget ? (
-        <div
-          className="modal-backdrop"
-          role="presentation"
-        >
+      {postUploadResume ? (
+        <div className="modal-backdrop resume-upload-modal-backdrop" role="presentation">
           <div
             aria-modal="true"
-            className="modal-card"
+            className={`modal-card resume-upload-modal-card${postUploadAiOverlay ? " resume-upload-modal-card--hidden" : ""}`}
             role="dialog"
           >
-            <h3>Confirm Resume Delete</h3>
-            <p>
-              Are you sure you want to delete <strong>{confirmTarget.file_name}</strong>?
+            <h3>Extract resume data?</h3>
+            <ResumeExtractChoice
+              onAiOverlayChange={setPostUploadAiOverlay}
+              onSkip={({ extracted } = {}) => {
+                setPostUploadResume(null);
+                setPostUploadAiOverlay(false);
+                if (extracted) {
+                  loadResumes({ silent: true });
+                }
+              }}
+              resume={postUploadResume}
+            />
+          </div>
+        </div>
+      ) : null}
+
+      {aiGate.setupOpen ? (
+        <AiKeySetupModal
+          onClose={aiGate.closeSetup}
+          onSaved={async () => {
+            const result = await aiGate.onKeysSaved();
+            if (result) await loadResumes({ silent: true });
+          }}
+        />
+      ) : null}
+
+      {aiGate.invalidOpen ? (
+        <AiKeyInvalidModal
+          message={aiGate.invalidMessage}
+          onClose={aiGate.closeInvalid}
+          onEditKeys={aiGate.openEditFromInvalid}
+        />
+      ) : null}
+
+      {confirmTarget ? (
+        <div className="modal-backdrop resume-delete-modal-backdrop" role="presentation">
+          <div
+            aria-labelledby="resume-delete-modal-title"
+            aria-modal="true"
+            className="modal-card resume-delete-modal-card"
+            role="dialog"
+          >
+            <h3 id="resume-delete-modal-title">Confirm Resume Delete</h3>
+            <p className="resume-delete-modal-copy">
+              Are you sure you want to delete <strong>{confirmTarget.file_name}</strong>? Parsed data
+              for this file will be removed as well.
             </p>
-            <div className="modal-actions">
+            <div className="modal-actions resume-delete-modal-actions">
               <button
                 className="ghost-btn"
                 onClick={closeDeleteModal}
