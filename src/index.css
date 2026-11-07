@@ -1071,6 +1071,50 @@ body {
   justify-content: flex-end;
 }
 
+.resume-delete-modal-backdrop {
+  z-index: 1100;
+}
+
+.resume-delete-modal-card {
+  width: min(440px, 100%);
+  padding: 1.25rem 1.35rem;
+  gap: 1rem;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.97), rgba(246, 251, 255, 0.94));
+  border: 1px solid rgba(12, 28, 48, 0.14);
+  box-shadow: 0 24px 52px rgba(2, 10, 21, 0.22);
+  color: var(--ink-900);
+}
+
+.resume-upload-modal-card::before,
+.resume-delete-modal-card::before {
+  display: none;
+}
+
+.resume-delete-modal-card h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  color: var(--ink-950);
+}
+
+.resume-delete-modal-copy {
+  margin: 0;
+  color: var(--ink-700);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.resume-delete-modal-copy strong {
+  color: var(--ink-900);
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.resume-delete-modal-actions {
+  justify-content: flex-end;
+  margin-top: 0.15rem;
+}
+
 .modal-card::before {
   content: "";
   position: absolute;
@@ -1866,6 +1910,11 @@ summary {
   align-items: center;
 }
 
+.resumes-page .resumes-extract-btn {
+  padding: 0.38rem 0.72rem;
+  font-size: 0.82rem;
+}
+
 .resumes-page .resumes-upload-form .input[type="file"] {
   width: 100%;
   max-width: 100%;
@@ -1891,14 +1940,17 @@ summary {
     justify-self: stretch;
   }
 
-  .resumes-page .modal-actions {
+  .resumes-page .modal-actions,
+  .resumes-page .resume-delete-modal-actions {
     flex-direction: column-reverse;
     align-items: stretch;
     gap: 0.5rem;
   }
 
   .resumes-page .modal-actions .ghost-btn,
-  .resumes-page .modal-actions .danger-btn {
+  .resumes-page .modal-actions .danger-btn,
+  .resumes-page .resume-delete-modal-actions .ghost-btn,
+  .resumes-page .resume-delete-modal-actions .danger-btn {
     width: 100%;
     text-align: center;
   }

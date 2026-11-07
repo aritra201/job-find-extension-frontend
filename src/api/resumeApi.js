@@ -28,3 +28,10 @@ export function deleteResume(id) {
   });
 }
 
+export function startResumeParse(id) {
+  return apiRequest(`/resumes/${id}/parse`, {
+    method: "POST",
+    auth: true,
+  });
+}
+

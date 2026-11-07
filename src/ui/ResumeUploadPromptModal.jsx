@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import { getResumes, uploadResume } from "../api/resumeApi";
 import { isResumeUploadPromptDismissed, setResumeUploadPromptDismissed } from "../api/session";
+import { ResumeExtractChoice } from "./ResumeExtractChoice";
 
 /**
  * Shown when the user has no resumes yet (GET /resumes empty).
@@ -16,6 +17,7 @@ export function ResumeUploadPromptModal({ user }) {
   const [fileName, setFileName] = useState("");
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const [uploadedResume, setUploadedResume] = useState(null);
 
   useEffect(() => {
     if (!user) {
@@ -53,6 +55,15 @@ export function ResumeUploadPromptModal({ user }) {
     if (user?.id != null) {
       setResumeUploadPromptDismissed(user.id);
     }
+    setUploadedResume(null);
+    setOpen(false);
+  }
+
+  function finishAfterUpload() {
+    if (user?.id != null) {
+      setResumeUploadPromptDismissed(user.id);
+    }
+    setUploadedResume(null);
     setOpen(false);
   }
 
@@ -71,10 +82,7 @@ export function ResumeUploadPromptModal({ user }) {
       toast.success(response.message || "Resume uploaded");
       setFile(null);
       setFileName("");
-      if (user?.id != null) {
-        setResumeUploadPromptDismissed(user.id);
-      }
-      setOpen(false);
+      setUploadedResume(response.data || null);
     } catch (err) {
       const message = err.message || "Upload failed";
       setError(message);
@@ -97,7 +105,9 @@ export function ResumeUploadPromptModal({ user }) {
         role="dialog"
       >
         <div className="resume-upload-modal-header">
-          <h3 id="resume-upload-modal-title">Add your resume</h3>
+          <h3 id="resume-upload-modal-title">
+            {uploadedResume ? "Extract resume data?" : "Add your resume"}
+          </h3>
           <button
             aria-label="Close"
             className="resume-upload-modal-close"
@@ -107,46 +117,54 @@ export function ResumeUploadPromptModal({ user }) {
             ×
           </button>
         </div>
-        <p className="muted" style={{ margin: 0 }}>
-          Upload a CV so HireReach can analyze jobs against your experience. You can finish later from{" "}
-          <Link onClick={dismiss} to="/app/resumes">
-            Resumes
-          </Link>
-          .
-        </p>
 
-        <form className="form-grid" onSubmit={handleSubmit}>
-          <label>
-            Resume file (.pdf, .doc, .docx)
-            <input
-              accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-              className="input"
-              onChange={(event) => {
-                const selectedFile = event.target.files?.[0] || null;
-                setFile(selectedFile);
-                setFileName(selectedFile?.name || "");
-              }}
-              type="file"
-            />
-          </label>
-          <label>
-            Display file name (optional)
-            <input
-              className="input"
-              onChange={(event) => setFileName(event.target.value)}
-              value={fileName}
-            />
-          </label>
-          {error ? <p className="error-text">{error}</p> : null}
-          <div className="modal-actions resume-upload-modal-actions">
-            <button className="ghost-btn" onClick={dismiss} type="button">
-              Maybe later
-            </button>
-            <button className="primary-btn" disabled={uploading} type="submit">
-              {uploading ? "Uploading…" : "Upload resume"}
-            </button>
-          </div>
-        </form>
+        {uploadedResume ? (
+          <ResumeExtractChoice onSkip={finishAfterUpload} resume={uploadedResume} />
+        ) : (
+          <>
+            <p className="muted" style={{ margin: 0 }}>
+              Upload a CV so HireReach can analyze jobs against your experience. Parsing is optional—you
+              can extract data after upload or later from{" "}
+              <Link onClick={dismiss} to="/app/resumes">
+                Resumes
+              </Link>
+              .
+            </p>
+
+            <form className="form-grid" onSubmit={handleSubmit}>
+              <label>
+                Resume file (.pdf, .doc, .docx)
+                <input
+                  accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  className="input"
+                  onChange={(event) => {
+                    const selectedFile = event.target.files?.[0] || null;
+                    setFile(selectedFile);
+                    setFileName(selectedFile?.name || "");
+                  }}
+                  type="file"
+                />
+              </label>
+              <label>
+                Display file name (optional)
+                <input
+                  className="input"
+                  onChange={(event) => setFileName(event.target.value)}
+                  value={fileName}
+                />
+              </label>
+              {error ? <p className="error-text">{error}</p> : null}
+              <div className="modal-actions resume-upload-modal-actions">
+                <button className="ghost-btn" onClick={dismiss} type="button">
+                  Maybe later
+                </button>
+                <button className="primary-btn" disabled={uploading} type="submit">
+                  {uploading ? "Uploading…" : "Upload resume"}
+                </button>
+              </div>
+            </form>
+          </>
+        )}
       </div>
     </div>
   );
