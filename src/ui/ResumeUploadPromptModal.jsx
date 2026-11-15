@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import { getResumes, uploadResume } from "../api/resumeApi";
 import { isResumeUploadPromptDismissed, setResumeUploadPromptDismissed } from "../api/session";
+import { ModalLayer } from "./ModalLayer";
 import { ResumeExtractChoice } from "./ResumeExtractChoice";
 
 /**
@@ -98,7 +99,7 @@ export function ResumeUploadPromptModal({ user }) {
   }
 
   return (
-    <div className="modal-backdrop resume-upload-modal-backdrop" role="presentation">
+    <ModalLayer backdropClassName="modal-backdrop resume-upload-modal-backdrop">
       <div
         aria-labelledby="resume-upload-modal-title"
         aria-modal="true"
@@ -171,6 +172,6 @@ export function ResumeUploadPromptModal({ user }) {
           </>
         )}
       </div>
-    </div>
+    </ModalLayer>
   );
 }

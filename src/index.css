@@ -1007,15 +1007,38 @@ body {
 
 .resume-upload-modal-backdrop {
   z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(1rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px))
+    max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-sizing: border-box;
 }
 
 .resume-upload-modal-card {
-  max-width: 520px;
+  width: min(520px, calc(100vw - 2rem));
+  max-width: 100%;
+  max-height: min(92vh, calc(100dvh - 2rem));
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-sizing: border-box;
   /* Solid-ish panel so body copy and links meet contrast on the blurred dashboard */
   background: linear-gradient(155deg, rgba(255, 255, 255, 0.97), rgba(246, 251, 255, 0.94));
   border: 1px solid rgba(12, 28, 48, 0.14);
   box-shadow: 0 24px 52px rgba(2, 10, 21, 0.22);
   color: var(--ink-900);
+}
+
+.resume-upload-modal-card .form-grid,
+.resume-upload-modal-card label {
+  min-width: 0;
+}
+
+.resume-upload-modal-card .input[type="file"] {
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .resume-upload-modal-card--hidden {
@@ -1074,6 +1097,7 @@ body {
 
 .resume-upload-modal-actions {
   justify-content: flex-end;
+  flex-wrap: wrap;
 }
 
 .resume-delete-modal-backdrop {
@@ -1656,6 +1680,44 @@ body {
   align-items: center;
   gap: 0.62rem;
   margin-bottom: 0.2rem;
+}
+
+/* Google Identity Services button — one visible control, width set from container */
+.google-login-wrap {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.google-login-slot {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.google-login-slot > div {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.google-login-slot iframe {
+  display: block;
+  margin: 0 auto;
+  border-radius: 0.7rem;
+}
+
+.google-login-skeleton {
+  width: 100%;
+  max-width: 400px;
+  min-height: 44px;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(12, 28, 48, 0.08);
+  background: rgba(255, 255, 255, 0.5);
 }
 
 .auth-brand-logo {
@@ -2386,6 +2448,45 @@ summary {
 }
 
 @media (max-width: 640px) {
+  .resume-upload-modal-backdrop {
+    padding: 0.75rem;
+    align-items: flex-start;
+    padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+  }
+
+  .resume-upload-modal-card {
+    width: 100%;
+    max-width: calc(100vw - 1.5rem);
+    padding: 1rem;
+    margin: auto 0;
+  }
+
+  .resume-upload-modal-header h3 {
+    font-size: 1.05rem;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .resume-upload-modal-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .resume-upload-modal-actions .ghost-btn,
+  .resume-upload-modal-actions .primary-btn {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .resume-upload-modal-card .input[type="file"] {
+    font-size: 0.88rem;
+    padding: 0.5rem 0.55rem;
+  }
+
   .resumes-page .section-head p {
     font-size: 0.92rem;
   }
