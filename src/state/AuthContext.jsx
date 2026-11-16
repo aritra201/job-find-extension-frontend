@@ -14,6 +14,16 @@ export function AuthProvider({ children }) {
   const [initializing, setInitializing] = useState(true);
 
   useEffect(() => {
+    function onSessionCleared() {
+      setUser(null);
+    }
+    window.addEventListener("hirereach:session-cleared", onSessionCleared);
+    return () => {
+      window.removeEventListener("hirereach:session-cleared", onSessionCleared);
+    };
+  }, []);
+
+  useEffect(() => {
     let active = true;
 
     async function bootstrap() {
@@ -28,8 +38,17 @@ export function AuthProvider({ children }) {
         if (active) {
           setUser(response.data);
         }
-      } catch {
-        clearSessionTokens();
+      } catch (err) {
+        const msg = String(err?.message || "").toLowerCase();
+        const authFailed =
+          err?.status === 401 ||
+          msg.includes("refresh token") ||
+          msg.includes("invalid access token") ||
+          msg.includes("unauthorized") ||
+          msg.includes("verify your email");
+        if (authFailed) {
+          clearSessionTokens();
+        }
         if (active) {
           setUser(null);
         }

@@ -21,6 +21,9 @@ export function setSessionTokens(accessToken, refreshToken) {
 export function clearSessionTokens() {
   localStorage.removeItem(ACCESS_TOKEN_KEY);
   localStorage.removeItem(REFRESH_TOKEN_KEY);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("hirereach:session-cleared"));
+  }
 }
 
 export function hasSessionTokens() {
