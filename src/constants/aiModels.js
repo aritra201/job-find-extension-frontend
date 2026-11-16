@@ -22,16 +22,13 @@ export const GEMINI_MODELS = [
   "gemini-3.1-flash-lite",
   "gemini-3.5-flash-lite",
   "gemini-2.5-flash",
-  "gemini-2.0-flash",
   "gemini-2.0-flash-lite",
-  "gemini-2.5-flash",
   "gemini-1.5-flash",
-  "gemini-1.5-flash-8b",
   "gemini-1.5-pro",
 ];
 
 export const DEFAULT_OPENAI_MODEL = "gpt-4o-mini";
-export const DEFAULT_GEMINI_MODEL = "gemini-1.5-flash";
+export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 
 export const AI_KEY_ERROR_CODES = {
   NOT_CONFIGURED: "AI_KEY_NOT_CONFIGURED",

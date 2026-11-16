@@ -1,13 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { getAppliedJobs, getJobs, retryJobStructure } from "../api/jobsApi";
+import { analyzeJob } from "../api/jobAnalysisApi";
+import { getAppliedJobs, getJobs, retryJobStructure, updateJobApplication } from "../api/jobsApi";
 import { JOB_SOURCE_PLATFORMS } from "../constants/enums";
-import { jobDescriptionSnippet } from "../ui/OrganizedJobDescription";
+import { JobPreviewEye } from "../ui/JobPreviewEye";
 import { StatusPill } from "../ui/StatusPill";
 import { formatDateTimeIST, formatJobSourceLabel } from "../utils/format";
+import { useActiveJobScraping } from "../hooks/useActiveJobScraping";
+import { JobAnalysisActivityBanner } from "../ui/JobAnalysisActivityBanner";
+import { JobScrapingActivityBanner } from "../ui/JobScrapingActivityBanner";
+import { JobsMatchCell } from "../ui/JobsMatchCell";
 
 const PAGE_LIMIT = 10;
 const JOB_STATUS_POLL_MS = 2800;
+const ANALYSIS_BLOCKED_JOB_STATUSES = new Set(["captured", "processing", "failed"]);
 
 export function JobsPage({ listMode = "all" }) {
   const isAppliedMode = listMode === "applied";
@@ -30,6 +36,8 @@ export function JobsPage({ listMode = "all" }) {
     total_pages: 1,
   });
   const [retryBusyId, setRetryBusyId] = useState(null);
+  const [applyBusyId, setApplyBusyId] = useState(null);
+  const [analyzeBusyId, setAnalyzeBusyId] = useState(null);
 
   const loadJobs = useCallback(
     async ({ silent } = {}) => {
@@ -76,20 +84,37 @@ export function JobsPage({ listMode = "all" }) {
     [page, query, sourcePlatform, isAppliedMode]
   );
 
+  const onScrapeTick = useCallback(async () => {
+    await loadJobs({ silent: true });
+  }, [loadJobs]);
+
+  const { activeRuns } = useActiveJobScraping({
+    enabled: !isAppliedMode,
+    onActiveTick: onScrapeTick,
+  });
+
+  const structuringCount = jobs.filter((job) => job.status === "processing").length;
+  const analyzingJobs = jobs.filter(
+    (job) => job.analysis_status === "queued" || job.analysis_status === "processing",
+  );
+  const analysisRunningCount = analyzingJobs.length;
+
   useEffect(() => {
     loadJobs();
   }, [loadJobs]);
 
   useEffect(() => {
-    const needsPoll = jobs.some((j) => j.status === "processing");
-    if (!needsPoll) {
+    const needsStructuring = jobs.some((j) => j.status === "processing");
+    const needsAnalysis = analysisRunningCount > 0 || analyzeBusyId != null;
+    if (!needsStructuring && !needsAnalysis) {
       return undefined;
     }
+    const pollMs = needsAnalysis ? 1600 : JOB_STATUS_POLL_MS;
     const timer = window.setInterval(() => {
       loadJobs({ silent: true });
-    }, JOB_STATUS_POLL_MS);
+    }, pollMs);
     return () => window.clearInterval(timer);
-  }, [jobs, loadJobs]);
+  }, [jobs, loadJobs, analysisRunningCount, analyzeBusyId]);
 
   useEffect(() => {
     const nextParams = {};
@@ -140,6 +165,102 @@ export function JobsPage({ listMode = "all" }) {
     }
   }
 
+  function canStructureJob(job) {
+    if (job.parsed_job || job.status === "processing") return false;
+    return job.status === "failed" || job.status === "captured";
+  }
+
+  function canRunAnalysis(job) {
+    return !ANALYSIS_BLOCKED_JOB_STATUSES.has(job.status);
+  }
+
+  function isAnalysisBusy(job) {
+    if (analyzeBusyId === job.id) return true;
+    return job.analysis_status === "queued" || job.analysis_status === "processing";
+  }
+
+  function isAnalysisCompleted(job) {
+    return job.analysis_status === "completed";
+  }
+
+  function isAnalysisButtonDisabled(job) {
+    if (analyzeBusyId === job.id || loading) return true;
+    if (isAnalysisBusy(job) || isAnalysisCompleted(job)) return true;
+    return false;
+  }
+
+  function analysisButtonLabel(job) {
+    if (analyzeBusyId === job.id) return "Queueing…";
+    if (isAnalysisBusy(job)) return "Analysis running…";
+    if (isAnalysisCompleted(job)) return "Analyzed";
+    return "Run analysis";
+  }
+
+  async function handleRunAnalysis(jobId) {
+    setAnalyzeBusyId(jobId);
+    setError("");
+    setJobs((prev) =>
+      prev.map((row) =>
+        row.id === jobId
+          ? { ...row, analysis_status: "queued", analysis_fit_score: null }
+          : row,
+      ),
+    );
+    try {
+      const response = await analyzeJob(jobId);
+      const status = response.data?.status ?? "queued";
+      setJobs((prev) =>
+        prev.map((row) =>
+          row.id === jobId ? { ...row, analysis_status: status, analysis_fit_score: null } : row,
+        ),
+      );
+      await loadJobs({ silent: true });
+    } catch (err) {
+      setJobs((prev) =>
+        prev.map((row) =>
+          row.id === jobId ? { ...row, analysis_status: null, analysis_fit_score: null } : row,
+        ),
+      );
+      setError(err.message || "Could not start analysis");
+    } finally {
+      setAnalyzeBusyId(null);
+    }
+  }
+
+  function mergeApplicationPatch(job, patch) {
+    const nextApplied = Boolean(
+      patch?.is_applied !== undefined ? patch.is_applied : !job.is_applied,
+    );
+    return {
+      ...job,
+      is_applied: nextApplied,
+      applied_date: nextApplied
+        ? patch?.applied_date ?? patch?.appliedDate ?? job.applied_date ?? new Date().toISOString()
+        : null,
+    };
+  }
+
+  async function handleApplicationToggle(job) {
+    if (applyBusyId === job.id) return;
+    const nextApplied = !job.is_applied;
+    setApplyBusyId(job.id);
+    setError("");
+    try {
+      const response = await updateJobApplication(job.id, { is_applied: nextApplied });
+      const patched = mergeApplicationPatch(job, response.data);
+      if (isAppliedMode && !patched.is_applied) {
+        setJobs((prev) => prev.filter((row) => row.id !== job.id));
+      } else {
+        setJobs((prev) => prev.map((row) => (row.id === job.id ? patched : row)));
+      }
+      await loadJobs({ silent: true });
+    } catch (err) {
+      setError(err.message || "Could not update application status");
+    } finally {
+      setApplyBusyId(null);
+    }
+  }
+
   const canGoPrev = meta.page > 1;
   const canGoNext = meta.page < meta.total_pages;
 
@@ -153,6 +274,12 @@ export function JobsPage({ listMode = "all" }) {
             : "Track captured jobs and update lifecycle states."}
         </p>
       </header>
+
+      {!isAppliedMode ? (
+        <JobScrapingActivityBanner activeRuns={activeRuns} structuringCount={structuringCount} />
+      ) : null}
+
+      <JobAnalysisActivityBanner analyzingJobs={analyzingJobs} />
 
       <article className="card jobs-table-card">
         <h3>{isAppliedMode ? "Applied job list" : "Job list"}</h3>
@@ -200,6 +327,8 @@ export function JobsPage({ listMode = "all" }) {
                     <th>Company</th>
                     <th>Preview</th>
                     <th>Source</th>
+                    <th>Posting</th>
+                    <th>Match</th>
                     <th>Status</th>
                     {!isAppliedMode ? <th>Applied</th> : null}
                     <th>{isAppliedMode ? "Applied At" : "Captured"}</th>
@@ -208,17 +337,39 @@ export function JobsPage({ listMode = "all" }) {
                 </thead>
                 <tbody>
                   {jobs.map((job, index) => (
-                    <tr key={job.id}>
-                      <td>{meta.total - (meta.page - 1) * meta.limit - index}</td>
+                    <tr
+                      className={[
+                        job.is_applied ? "jobs-row-applied" : "",
+                        isAnalysisBusy(job) ? "jobs-row-analysis-active" : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ") || undefined}
+                      key={job.id}
+                    >
+                      <td>{(meta.page - 1) * meta.limit + index + 1}</td>
                       <td>{job.title}</td>
                       <td>{job.company_name}</td>
-                      <td className="cell-preview">{jobDescriptionSnippet(job)}</td>
+                      <td className="jobs-preview-cell" data-label="Preview">
+                        <JobPreviewEye job={job} />
+                      </td>
                       <td>{formatJobSourceLabel(job.source_platform)}</td>
+                      <td className="jobs-col-posting" data-label="Posting">
+                        {job.source_url ? (
+                          <a href={job.source_url} rel="noreferrer" target="_blank">
+                            Open posting
+                          </a>
+                        ) : (
+                          <span className="muted">N/A</span>
+                        )}
+                      </td>
+                      <td className="jobs-col-match" data-label="Match">
+                        <JobsMatchCell busy={isAnalysisBusy(job)} job={job} />
+                      </td>
                       <td>
                         <StatusPill value={job.status} />
                       </td>
                       {!isAppliedMode ? (
-                        <td>
+                        <td data-label="Applied">
                           <span
                             className={
                               job.is_applied
@@ -237,21 +388,46 @@ export function JobsPage({ listMode = "all" }) {
                             : job.createdAt || job.created_at
                         )}
                       </td>
-                      <td className="inline-actions">
-                        {job.status === "failed" || job.status === "captured" ? (
+                      <td className="jobs-table-actions" data-label="Actions">
+                        <button
+                          className={
+                            job.is_applied
+                              ? "ghost-btn jobs-table-apply-btn jobs-table-apply-btn--applied"
+                              : "primary-btn jobs-table-apply-btn jobs-table-apply-btn--mark"
+                          }
+                          disabled={applyBusyId === job.id || loading}
+                          onClick={() => handleApplicationToggle(job)}
+                          type="button"
+                        >
+                          {applyBusyId === job.id
+                            ? "Saving…"
+                            : job.is_applied
+                              ? "Unmark applied"
+                              : "Mark as applied"}
+                        </button>
+                        {!isAppliedMode && canStructureJob(job) ? (
                           <button
-                            className="text-btn manual-process-btn"
-                            type="button"
+                            className="primary-btn jobs-table-structure-btn"
                             disabled={retryBusyId === job.id || loading}
                             onClick={() => handleManualProcess(job.id)}
+                            type="button"
                           >
-                            {retryBusyId === job.id ? "Queueing…" : "Manual process"}
+                            {retryBusyId === job.id ? "Queueing…" : "Structure job desc"}
                           </button>
                         ) : null}
-                        <Link
-                          className="text-btn action-open-btn"
-                          to={`/app/jobs/${job.id}`}
-                        >
+                        {!isAppliedMode && canRunAnalysis(job) ? (
+                          <button
+                            className={`primary-btn jobs-table-analysis-btn${
+                              isAnalysisBusy(job) ? " jobs-table-analysis-btn--live" : ""
+                            }`}
+                            disabled={isAnalysisButtonDisabled(job)}
+                            onClick={() => handleRunAnalysis(job.id)}
+                            type="button"
+                          >
+                            {analysisButtonLabel(job)}
+                          </button>
+                        ) : null}
+                        <Link className="text-btn action-open-btn" to={`/app/jobs/${job.id}`}>
                           Open
                         </Link>
                       </td>

@@ -14,3 +14,11 @@ export function upsertApplyProfile(data) {
     body: JSON.stringify(data),
   });
 }
+
+export function suggestApplyProfileFromResume(resumeId) {
+  return apiRequest(`/user-apply-profile/suggest-from-resume/${resumeId}`, { auth: true });
+}
+
+export function suggestApplyProfileFromLatestResume() {
+  return apiRequest("/user-apply-profile/suggest-from-latest-resume", { auth: true });
+}

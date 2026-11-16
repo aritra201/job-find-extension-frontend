@@ -1,11 +1,13 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { HIREREACH_LOGO_URL } from "../constants/branding";
 import { useAuth } from "../state/useAuth";
+import { ResumeParseSyncProvider } from "../state/ResumeParseSyncContext";
 import { ResumeUploadPromptModal } from "./ResumeUploadPromptModal";
 
 const navItems = [
   { to: "/app/dashboard", label: "Dashboard" },
   { to: "/app/resumes", label: "Resumes" },
+  { to: "/app/find-jobs", label: "Find Your Jobs" },
   { to: "/app/jobs", label: "Jobs" },
   { to: "/app/jobs/applied", label: "Applied Jobs" },
   { to: "/app/apply-profile", label: "Apply Profile" },
@@ -23,6 +25,7 @@ export function AppLayout() {
   }
 
   return (
+    <ResumeParseSyncProvider>
     <div className="app-shell">
       <header className="topbar topbar-glass">
         <div className="topbar-copy">
@@ -75,5 +78,6 @@ export function AppLayout() {
 
       <ResumeUploadPromptModal user={user} />
     </div>
+    </ResumeParseSyncProvider>
   );
 }
