@@ -2,12 +2,14 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { AiKeyInvalidModal, AiKeySetupModal } from "./AiKeyModals";
 import { useAiGatedResumeParse } from "../hooks/useAiGatedResumeParse";
+import { useResumeParseSync } from "../state/ResumeParseSyncContext";
 
 /**
  * Post-upload step: start AI resume extraction or skip (parse later from Resumes).
  */
 export function ResumeExtractChoice({ resume, onSkip, skipLabel = "Skip for now", onAiOverlayChange }) {
   const aiGate = useAiGatedResumeParse();
+  const { watchResumeParse } = useResumeParseSync();
 
   useEffect(() => {
     onAiOverlayChange?.(aiGate.setupOpen || aiGate.invalidOpen);
@@ -20,6 +22,7 @@ export function ResumeExtractChoice({ resume, onSkip, skipLabel = "Skip for now"
   async function handleExtract() {
     const result = await aiGate.requestParse(resume.id);
     if (result) {
+      watchResumeParse(resume.id);
       onSkip?.({ extracted: true });
     }
   }
@@ -27,6 +30,7 @@ export function ResumeExtractChoice({ resume, onSkip, skipLabel = "Skip for now"
   async function handleKeysSaved() {
     const result = await aiGate.onKeysSaved();
     if (result) {
+      watchResumeParse(resume.id);
       onSkip?.({ extracted: true });
     }
   }

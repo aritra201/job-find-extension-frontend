@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { getApplyProfile, upsertApplyProfile } from "../api/applyProfileApi";
+import { applyProfileToForm, applyProfileToPayload, APPLY_PROFILE_EMPTY } from "../utils/applyProfileForm";
+import { ApplyProfileResumeSyncModal } from "../ui/ApplyProfileResumeSyncModal";
 
 const WORK_MODES = [
   { value: "any", label: "Any" },
@@ -20,87 +22,9 @@ const NOTICE_PERIOD_PRESETS = [
 
 const CURRENCY_OPTIONS = ["INR", "USD", "EUR", "GBP", "AED", "SGD", "AUD"];
 
-const EMPTY = {
-  current_company: "",
-  current_designation: "",
-  total_experience_months: "",
-  current_ctc: "",
-  current_ctc_currency: "INR",
-  expected_ctc_min: "",
-  expected_ctc_max: "",
-  expected_ctc_currency: "INR",
-  notice_period_days: "",
-  notice_period_label: "",
-  current_city: "",
-  current_state: "",
-  current_country: "",
-  current_pincode: "",
-  preferred_locations: [],
-  preferred_location_input: "",
-  willing_to_relocate: "",
-  work_mode_preference: "any",
-  linkedin_url: "",
-  github_url: "",
-  portfolio_url: "",
-  summary_note: "",
-};
-
-function toForm(data) {
-  if (!data) return EMPTY;
-  return {
-    current_company: data.current_company ?? "",
-    current_designation: data.current_designation ?? "",
-    total_experience_months: data.total_experience_months != null ? String(data.total_experience_months) : "",
-    current_ctc: data.current_ctc != null ? String(data.current_ctc) : "",
-    current_ctc_currency: data.current_ctc_currency ?? "INR",
-    expected_ctc_min: data.expected_ctc_min != null ? String(data.expected_ctc_min) : "",
-    expected_ctc_max: data.expected_ctc_max != null ? String(data.expected_ctc_max) : "",
-    expected_ctc_currency: data.expected_ctc_currency ?? "INR",
-    notice_period_days: data.notice_period_days != null ? String(data.notice_period_days) : "",
-    notice_period_label: data.notice_period_label ?? "",
-    current_city: data.current_city ?? "",
-    current_state: data.current_state ?? "",
-    current_country: data.current_country ?? "",
-    current_pincode: data.current_pincode ?? "",
-    preferred_locations: Array.isArray(data.preferred_locations) ? data.preferred_locations : [],
-    preferred_location_input: "",
-    willing_to_relocate: data.willing_to_relocate == null ? "" : String(data.willing_to_relocate),
-    work_mode_preference: data.work_mode_preference ?? "any",
-    linkedin_url: data.linkedin_url ?? "",
-    github_url: data.github_url ?? "",
-    portfolio_url: data.portfolio_url ?? "",
-    summary_note: data.summary_note ?? "",
-  };
-}
-
-function toPayload(form) {
-  const num = (v) => (v === "" || v == null ? undefined : Number(v));
-  const str = (v) => (v === "" || v == null ? undefined : v);
-  const bool = (v) => (v === "" || v == null ? undefined : v === "true");
-  return {
-    current_company: str(form.current_company),
-    current_designation: str(form.current_designation),
-    total_experience_months: num(form.total_experience_months),
-    current_ctc: num(form.current_ctc),
-    current_ctc_currency: str(form.current_ctc_currency),
-    expected_ctc_min: num(form.expected_ctc_min),
-    expected_ctc_max: num(form.expected_ctc_max),
-    expected_ctc_currency: str(form.expected_ctc_currency),
-    notice_period_days: form.notice_period_label === "Negotiable" ? undefined : num(form.notice_period_days),
-    notice_period_label: str(form.notice_period_label),
-    current_city: str(form.current_city),
-    current_state: str(form.current_state),
-    current_country: str(form.current_country),
-    current_pincode: str(form.current_pincode),
-    preferred_locations: form.preferred_locations.length ? form.preferred_locations : [],
-    willing_to_relocate: bool(form.willing_to_relocate),
-    work_mode_preference: str(form.work_mode_preference),
-    linkedin_url: str(form.linkedin_url),
-    github_url: str(form.github_url),
-    portfolio_url: str(form.portfolio_url),
-    summary_note: str(form.summary_note),
-  };
-}
+const EMPTY = { ...APPLY_PROFILE_EMPTY, preferred_locations: [] };
+const toForm = applyProfileToForm;
+const toPayload = applyProfileToPayload;
 
 function experienceLabel(months) {
   if (!months && months !== 0) return "";
@@ -118,6 +42,7 @@ export function ApplyProfilePage() {
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [saveError, setSaveError] = useState("");
+  const [importOpen, setImportOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -183,15 +108,33 @@ export function ApplyProfilePage() {
 
   return (
     <section className="section-stack">
-      <header className="section-head">
-        <h2>Job Apply Profile</h2>
-        <p className="muted">
-          This data supplements your parsed resume during extension autofill — filling CTC, location,
-          notice period, and other details that are not in a typical CV.
-        </p>
+      <header className="section-head apply-profile-head">
+        <div>
+          <h2>Job Apply Profile</h2>
+          <p className="muted">
+            This data supplements your parsed resume during extension autofill — filling CTC, location,
+            notice period, and other details that are not in a typical CV.
+          </p>
+        </div>
+        <button className="primary-btn" onClick={() => setImportOpen(true)} type="button">
+          Fill from parsed resume
+        </button>
       </header>
 
       {loadError ? <p className="error-text">{loadError}</p> : null}
+
+      {importOpen ? (
+        <ApplyProfileResumeSyncModal
+          initialStep="preview"
+          onClose={() => setImportOpen(false)}
+          onSaved={async () => {
+            setImportOpen(false);
+            const res = await getApplyProfile();
+            setForm(toForm(res.data));
+            setSaveMessage("Imported mapped fields from your latest parsed resume.");
+          }}
+        />
+      ) : null}
 
       <form className="apply-profile-form" onSubmit={handleSubmit}>
 

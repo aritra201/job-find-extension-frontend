@@ -11,6 +11,7 @@ import { LoginPage } from "./views/LoginPage.jsx";
 import { ApplyProfilePage } from "./views/ApplyProfilePage.jsx";
 import { ProfilePage } from "./views/ProfilePage.jsx";
 import { ApiKeyConfigPage } from "./views/ApiKeyConfigPage.jsx";
+import { FindJobsPage } from "./views/FindJobsPage.jsx";
 import { ResumesPage } from "./views/ResumesPage.jsx";
 import { ResetPasswordPage } from "./views/ResetPasswordPage.jsx";
 import { SignupPage } from "./views/SignupPage.jsx";
@@ -111,6 +112,10 @@ function App() {
         <Route
           path="resumes"
           element={<ResumesPage />}
+        />
+        <Route
+          path="find-jobs"
+          element={<FindJobsPage />}
         />
         <Route
           path="jobs"

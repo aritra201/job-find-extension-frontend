@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { deleteResume, getResumeById, getResumes, uploadResume } from "../api/resumeApi";
 import { useAiGatedResumeParse } from "../hooks/useAiGatedResumeParse";
+import { useResumeParseSync } from "../state/ResumeParseSyncContext";
 import { AiKeyInvalidModal, AiKeySetupModal } from "../ui/AiKeyModals";
 import { ResumeExtractChoice } from "../ui/ResumeExtractChoice";
 import { StatusPill } from "../ui/StatusPill";
@@ -26,6 +27,7 @@ export function ResumesPage() {
   const [postUploadResume, setPostUploadResume] = useState(null);
   const [postUploadAiOverlay, setPostUploadAiOverlay] = useState(false);
   const aiGate = useAiGatedResumeParse();
+  const { watchResumeParse } = useResumeParseSync();
 
   const loadResumes = useCallback(async ({ silent } = {}) => {
     if (!silent) {
@@ -102,6 +104,7 @@ export function ResumesPage() {
     setError("");
     const result = await aiGate.requestParse(resume.id);
     if (result) {
+      watchResumeParse(resume.id);
       await loadResumes();
     }
   }
