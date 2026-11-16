@@ -32,7 +32,7 @@ export function FindJobsPage() {
   const [expMin, setExpMin] = useState("");
   const [expMax, setExpMax] = useState("");
   const [workMode, setWorkMode] = useState("any");
-  const [datePosted, setDatePosted] = useState("any");
+  const [datePosted, setDatePosted] = useState("24h");
   const [maxJobs, setMaxJobs] = useState("15");
   const [findLoading, setFindLoading] = useState(false);
   const [findMessage, setFindMessage] = useState("");
