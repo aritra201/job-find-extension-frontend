@@ -1,0 +1,91 @@
+
+name: Deploy HireReach Frontend
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hirereach-frontend-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build and Deploy Frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # 3. Install dependencies
+      - name: Install dependencies
+        run: npm ci
+
+      # 4. Build React + Vite frontend
+      - name: Build frontend
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_COUNTRY_CODE_API_URL: ${{ vars.VITE_COUNTRY_CODE_API_URL }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+        run: npm run build
+
+      # 5. Connect GitHub Actions to Tailscale
+      - name: Install Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      # 6. Configure SSH
+      - name: Configure SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          ssh-keyscan -H 100.112.8.36 >> ~/.ssh/known_hosts
+
+      # 7. Prepare frontend deployment directory
+      - name: Prepare server directory
+        run: |
+          ssh aritra@100.112.8.36 \
+            "mkdir -p /var/www/job-find-extension-frontend/dist"
+
+      # 8. Transfer production build
+      - name: Deploy frontend build
+        run: |
+          rsync -az --delete \
+            dist/ \
+            aritra@100.112.8.36:/var/www/job-find-extension-frontend/dist/
+
+      # 9. Verify deployed frontend
+      - name: Verify frontend deployment
+        run: |
+          ssh aritra@100.112.8.36 '
+            test -f /var/www/job-find-extension-frontend/dist/index.html
+
+            curl -fsS \
+              -H "Host: hire-reach.aritra.online" \
+              http://127.0.0.1/ >/dev/null
+
+            echo "Frontend deployment successful!"
+          '
