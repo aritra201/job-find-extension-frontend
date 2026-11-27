@@ -35,7 +35,35 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # 4. Build React + Vite frontend
+      # 4. Validate production environment variables
+      - name: Validate environment variables
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_COUNTRY_CODE_API_URL: ${{ vars.VITE_COUNTRY_CODE_API_URL }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+        run: |
+          if [ -z "$VITE_API_BASE_URL" ]; then
+            echo "ERROR: VITE_API_BASE_URL is missing!"
+            exit 1
+          fi
+
+          if [ "$VITE_API_BASE_URL" != "https://hire-reach-backend.aritra.online/api/v1" ]; then
+            echo "ERROR: VITE_API_BASE_URL does not match the production API URL!"
+            exit 1
+          fi
+
+          if [ -z "$VITE_GOOGLE_CLIENT_ID" ]; then
+            echo "ERROR: VITE_GOOGLE_CLIENT_ID is missing!"
+            exit 1
+          fi
+
+          if [ -z "$VITE_COUNTRY_CODE_API_URL" ]; then
+            echo "WARNING: VITE_COUNTRY_CODE_API_URL is empty."
+          fi
+
+          echo "Production environment variables validated."
+
+      # 5. Build React + Vite frontend
       - name: Build frontend
         env:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
@@ -43,7 +71,29 @@ jobs:
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
         run: npm run build
 
-      # 5. Connect GitHub Actions to Tailscale
+      # 6. Verify production build configuration
+      - name: Verify production build
+        run: |
+          echo "Checking generated frontend bundle..."
+
+          if grep -Rq 'localhost:5050' dist/assets; then
+            echo "ERROR: Localhost API URL found in production build!"
+            exit 1
+          fi
+
+          if ! grep -Rq 'hire-reach-backend.aritra.online/api/v1' dist/assets; then
+            echo "ERROR: Production backend URL missing from build!"
+            exit 1
+          fi
+
+          if ! grep -Rq 'apps.googleusercontent.com' dist/assets; then
+            echo "ERROR: Google Client ID missing from build!"
+            exit 1
+          fi
+
+          echo "Production frontend build verified successfully."
+
+      # 7. Connect GitHub Actions to Tailscale
       - name: Install Tailscale
         uses: tailscale/github-action@v4
         with:
@@ -51,7 +101,7 @@ jobs:
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
 
-      # 6. Configure SSH
+      # 8. Configure SSH
       - name: Configure SSH
         env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -64,28 +114,54 @@ jobs:
 
           ssh-keyscan -H 100.112.8.36 >> ~/.ssh/known_hosts
 
-      # 7. Prepare frontend deployment directory
+      # 9. Check server SSH connection
+      - name: Verify server connection
+        run: |
+          ssh aritra@100.112.8.36 "echo 'Connected to myhomelab successfully'"
+
+      # 10. Prepare frontend deployment directory
       - name: Prepare server directory
         run: |
           ssh aritra@100.112.8.36 \
             "mkdir -p /var/www/job-find-extension-frontend/dist"
 
-      # 8. Transfer production build
+      # 11. Transfer production build
       - name: Deploy frontend build
         run: |
           rsync -az --delete \
             dist/ \
             aritra@100.112.8.36:/var/www/job-find-extension-frontend/dist/
 
-      # 9. Verify deployed frontend
+      # 12. Verify deployed frontend
       - name: Verify frontend deployment
         run: |
           ssh aritra@100.112.8.36 '
-            test -f /var/www/job-find-extension-frontend/dist/index.html
+            set -e
+
+            DIST="/var/www/job-find-extension-frontend/dist"
+
+            test -f "$DIST/index.html"
+
+            if grep -Rq "localhost:5050" "$DIST/assets"; then
+              echo "ERROR: Localhost API URL found on server!"
+              exit 1
+            fi
+
+            if ! grep -Rq "hire-reach-backend.aritra.online/api/v1" "$DIST/assets"; then
+              echo "ERROR: Production API URL missing on server!"
+              exit 1
+            fi
+
+            if ! grep -Rq "apps.googleusercontent.com" "$DIST/assets"; then
+              echo "ERROR: Google Client ID missing on server!"
+              exit 1
+            fi
 
             curl -fsS \
               -H "Host: hire-reach.aritra.online" \
               http://127.0.0.1/ >/dev/null
 
             echo "Frontend deployment successful!"
+            echo "Production API configuration verified!"
+            echo "Google Client ID configuration verified!"
           '
