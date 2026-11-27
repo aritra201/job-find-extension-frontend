@@ -7,7 +7,7 @@ export function DashboardPage() {
   return (
     <section className="section-stack">
       <article className="hero-panel hero-panel-rich">
-        <p className="eyebrow">MVP Dashboard</p>
+        <p className="eyebrow">Dashboard</p>
         <h2>Welcome back, {user?.first_name || "Job Seeker"}.</h2>
         <p className="hero-panel-copy">
           This dashboard connects directly to your NestJS API for auth, resumes,
