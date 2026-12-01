@@ -21,6 +21,54 @@ const PLATFORMS = [
   { id: "naukri", label: "Naukri" },
 ];
 
+/** Default «Date posted» when switching boards (Naukri ≠ LinkedIn). */
+const DATE_POSTED_DEFAULT_BY_PLATFORM = {
+  linkedin: "24h",
+  indeed: "24h",
+  naukri: "any",
+};
+
+/** Which Find Jobs filters apply per board (matches backend scrapers). */
+const PLATFORM_UI = {
+  linkedin: {
+    experience: true,
+    workMode: true,
+    employmentType: true,
+    datePosted: true,
+    worldwideLocation: true,
+    filterTitle: "LinkedIn filters",
+    filterHint:
+      "Optional filters match LinkedIn’s search: experience level, workplace, employment type, and how recently jobs were posted.",
+    experienceHelp:
+      "Years in your career (optional). Example: Min 2 and Max 5 → LinkedIn entry/associate/mid-senior bands. Leave both blank for any level.",
+    rolePlaceholder: "e.g. Node.js Backend Developer",
+  },
+  indeed: {
+    experience: false,
+    workMode: true,
+    employmentType: false,
+    datePosted: true,
+    worldwideLocation: true,
+    filterTitle: "Indeed filters",
+    filterHint: "Date posted and work mode apply on Indeed. Experience is not used for Indeed search.",
+    rolePlaceholder: "e.g. Nodejs Developer",
+    workModeNote: "Remote uses Indeed’s remote filter; hybrid and on-site rely on location keywords.",
+  },
+  naukri: {
+    experience: true,
+    workMode: true,
+    employmentType: false,
+    datePosted: true,
+    worldwideLocation: false,
+    filterTitle: "Naukri filters",
+    filterHint:
+      "Naukri is India-only. «Date posted» maps to jobAge (not shown on the basic search bar). Use «Any time» to match open results like naukri.com; Last 24 hours often returns only a few jobs.",
+    experienceHelp:
+      "Min–max years required on the posting (Naukri experience filter). Leave blank for any.",
+    rolePlaceholder: "e.g. Nodejs Developer",
+  },
+};
+
 export function FindJobsPage() {
   const readiness = useJobFindReadiness();
   const [platform, setPlatform] = useState("linkedin");
@@ -32,6 +80,7 @@ export function FindJobsPage() {
   const [expMin, setExpMin] = useState("");
   const [expMax, setExpMax] = useState("");
   const [workMode, setWorkMode] = useState("any");
+  const [employmentType, setEmploymentType] = useState("any");
   const [datePosted, setDatePosted] = useState("24h");
   const [maxJobs, setMaxJobs] = useState("15");
   const [findLoading, setFindLoading] = useState(false);
@@ -50,7 +99,20 @@ export function FindJobsPage() {
   const normalizedCountry = matchedCountry?.name ?? trimmedCountry;
   const hasExactCountryMatch = Boolean(matchedCountry);
   const isIndiaCountry = normalizedCountry === "India";
+  const isNaukri = platform === "naukri";
+  const platformUi = PLATFORM_UI[platform] ?? PLATFORM_UI.linkedin;
   const canSearch = !readiness.loading && readiness.gate === null;
+
+  function selectPlatform(id) {
+    setPlatform(id);
+    setDatePosted(DATE_POSTED_DEFAULT_BY_PLATFORM[id] ?? "any");
+    if (id !== "linkedin") {
+      setEmploymentType("any");
+    }
+    if (id === "naukri") {
+      setCountry((prev) => (prev.trim() ? prev : "India"));
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -74,7 +136,7 @@ export function FindJobsPage() {
   }, []);
 
   useEffect(() => {
-    if (normalizedCountry !== "India" || !canSearch) return undefined;
+    if ((!isNaukri && normalizedCountry !== "India") || !canSearch) return undefined;
     let cancelled = false;
     void (async () => {
       try {
@@ -87,7 +149,7 @@ export function FindJobsPage() {
     return () => {
       cancelled = true;
     };
-  }, [normalizedCountry, canSearch]);
+  }, [isNaukri, normalizedCountry, canSearch]);
 
   const loadRuns = async () => {
     if (!canSearch) return;
@@ -154,17 +216,32 @@ export function FindJobsPage() {
     setFindMessage("");
     setFindError("");
     try {
+      const countryForSearch = isNaukri
+        ? "India"
+        : normalizedCountry || undefined;
       const res = await startJobScrapingSearch({
         role: role.trim(),
         location: location.trim() || undefined,
-        country: normalizedCountry || undefined,
-        experience_min_years: expMin !== "" ? parseInt(expMin, 10) : undefined,
-        experience_max_years: expMax !== "" ? parseInt(expMax, 10) : undefined,
-        work_mode: workMode !== "any" ? workMode : undefined,
-        date_posted: datePosted !== "any" ? datePosted : undefined,
+        country: countryForSearch,
+        experience_min_years:
+          platformUi.experience && expMin !== ""
+            ? parseInt(expMin, 10)
+            : undefined,
+        experience_max_years:
+          platformUi.experience && expMax !== ""
+            ? parseInt(expMax, 10)
+            : undefined,
+        work_mode:
+          platformUi.workMode && workMode !== "any" ? workMode : undefined,
+        employment_type:
+          platformUi.employmentType && employmentType !== "any"
+            ? employmentType
+            : undefined,
+        date_posted:
+          platformUi.datePosted && datePosted !== "any" ? datePosted : undefined,
         sources: [platform],
         result_limit: Math.min(50, Math.max(1, parseInt(maxJobs, 10) || 15)),
-        run_name: `${role.trim()} — ${platform} — ${normalizedCountry || "any"}`,
+        run_name: `${role.trim()} — ${platform} — ${countryForSearch || "any"}`,
       });
       const runId = res.data?.id ?? "?";
       setFindMessage(
@@ -247,7 +324,7 @@ export function FindJobsPage() {
                     className={`platform-chip${platform === p.id ? " active" : ""}`}
                     disabled={findLoading || !canSearch}
                     key={p.id}
-                    onClick={() => setPlatform(p.id)}
+                    onClick={() => selectPlatform(p.id)}
                     type="button"
                   >
                     {p.label}
@@ -261,7 +338,7 @@ export function FindJobsPage() {
                   className="input"
                   disabled={findLoading || !canSearch}
                   onChange={(e) => setRole(e.target.value)}
-                  placeholder="e.g. Node.js Backend Developer"
+                  placeholder={platformUi.rolePlaceholder}
                   required
                   type="text"
                   value={role}
@@ -271,33 +348,47 @@ export function FindJobsPage() {
           </div>
 
           <div className="apply-profile-section find-jobs-section">
-            <h4 className="apply-profile-section-title">Location</h4>
+            <h4 className="apply-profile-section-title">
+              {isNaukri ? "Location (India)" : "Location"}
+            </h4>
             <div className="form-grid form-grid-two-col">
-              <label>
-                Country
-                <input
-                  autoComplete="off"
-                  className="input"
-                  disabled={findLoading || !canSearch}
-                  list="find-jobs-countries"
-                  onChange={(e) => setCountry(e.target.value)}
-                  placeholder="Search list or leave blank for any country"
-                  type="text"
-                  value={country}
-                />
-                <datalist id="find-jobs-countries">
-                  {countries.map((c) => (
-                    <option key={c.id} value={c.name} />
-                  ))}
-                </datalist>
-                {trimmedCountry && !hasExactCountryMatch ? (
-                  <span className="field-help-text">Pick a suggested country or clear for worldwide search.</span>
-                ) : null}
-              </label>
+              {platformUi.worldwideLocation ? (
+                <label>
+                  Country
+                  <input
+                    autoComplete="off"
+                    className="input"
+                    disabled={findLoading || !canSearch}
+                    list="find-jobs-countries"
+                    onChange={(e) => setCountry(e.target.value)}
+                    placeholder="Search list or leave blank for any country"
+                    type="text"
+                    value={country}
+                  />
+                  <datalist id="find-jobs-countries">
+                    {countries.map((c) => (
+                      <option key={c.id} value={c.name} />
+                    ))}
+                  </datalist>
+                  {trimmedCountry && !hasExactCountryMatch ? (
+                    <span className="field-help-text">
+                      Pick a suggested country or clear for worldwide search.
+                    </span>
+                  ) : null}
+                </label>
+              ) : (
+                <div>
+                  <span className="find-exp-group-label">Country</span>
+                  <p className="field-help-text" style={{ marginTop: "0.35rem" }}>
+                    Naukri searches use <strong>India</strong> only.
+                  </p>
+                </div>
+              )}
 
               <label>
-                City / state {isIndiaCountry ? "(India list)" : "(optional)"}
-                {isIndiaCountry ? (
+                City / state{" "}
+                {isNaukri || isIndiaCountry ? "(India list)" : "(optional)"}
+                {isNaukri || isIndiaCountry ? (
                   <>
                     <input
                       autoComplete="off"
@@ -330,67 +421,104 @@ export function FindJobsPage() {
           </div>
 
           <div className="apply-profile-section find-jobs-section">
-            <h4 className="apply-profile-section-title">Filters</h4>
+            <h4 className="apply-profile-section-title">{platformUi.filterTitle}</h4>
+            {platformUi.filterHint ? (
+              <p className="field-help-text find-jobs-filter-hint">{platformUi.filterHint}</p>
+            ) : null}
             <div className="form-grid form-grid-two-col">
-              <div className="find-exp-group">
-                <span className="find-exp-group-label">Experience (years)</span>
-                <div className="find-exp-row">
-                  <input
-                    aria-label="Minimum years"
-                    className="input"
-                    disabled={findLoading || !canSearch}
-                    max={20}
-                    min={0}
-                    onChange={(e) => setExpMin(e.target.value)}
-                    placeholder="Min"
-                    type="number"
-                    value={expMin}
-                  />
-                  <span className="find-exp-sep muted">to</span>
-                  <input
-                    aria-label="Maximum years"
-                    className="input"
-                    disabled={findLoading || !canSearch}
-                    max={20}
-                    min={0}
-                    onChange={(e) => setExpMax(e.target.value)}
-                    placeholder="Max"
-                    type="number"
-                    value={expMax}
-                  />
+              {platformUi.experience ? (
+                <div className="find-exp-group">
+                  <span className="find-exp-group-label">
+                    {platform === "linkedin" ? "Experience (years → level)" : "Experience (years)"}
+                  </span>
+                  <div className="find-exp-row">
+                    <input
+                      aria-label="Minimum years"
+                      className="input"
+                      disabled={findLoading || !canSearch}
+                      max={20}
+                      min={0}
+                      onChange={(e) => setExpMin(e.target.value)}
+                      placeholder="Min"
+                      type="number"
+                      value={expMin}
+                    />
+                    <span className="find-exp-sep muted">to</span>
+                    <input
+                      aria-label="Maximum years"
+                      className="input"
+                      disabled={findLoading || !canSearch}
+                      max={20}
+                      min={0}
+                      onChange={(e) => setExpMax(e.target.value)}
+                      placeholder="Max"
+                      type="number"
+                      value={expMax}
+                    />
+                  </div>
+                  {platformUi.experienceHelp ? (
+                    <span className="field-help-text">{platformUi.experienceHelp}</span>
+                  ) : null}
                 </div>
-              </div>
+              ) : null}
 
-              <label>
-                Work mode
-                <select
-                  className="input"
-                  disabled={findLoading || !canSearch}
-                  onChange={(e) => setWorkMode(e.target.value)}
-                  value={workMode}
-                >
-                  <option value="any">Any</option>
-                  <option value="remote">Remote</option>
-                  <option value="hybrid">Hybrid</option>
-                  <option value="onsite">On-site</option>
-                </select>
-              </label>
+              {platformUi.workMode ? (
+                <label>
+                  Work mode
+                  <select
+                    className="input"
+                    disabled={findLoading || !canSearch}
+                    onChange={(e) => setWorkMode(e.target.value)}
+                    value={workMode}
+                  >
+                    <option value="any">Any</option>
+                    <option value="remote">Remote</option>
+                    <option value="hybrid">Hybrid</option>
+                    <option value="onsite">On-site</option>
+                  </select>
+                  {platformUi.workModeNote ? (
+                    <span className="field-help-text">{platformUi.workModeNote}</span>
+                  ) : null}
+                </label>
+              ) : null}
 
-              <label>
-                Date posted
-                <select
-                  className="input"
-                  disabled={findLoading || !canSearch}
-                  onChange={(e) => setDatePosted(e.target.value)}
-                  value={datePosted}
-                >
-                  <option value="any">Any time</option>
-                  <option value="24h">Last 24 hours</option>
-                  <option value="3d">Last 3 days</option>
-                  <option value="7d">Last 7 days</option>
-                  <option value="30d">Last 30 days</option>
-                </select>
-              </label>
+              {platformUi.employmentType ? (
+                <label>
+                  Employment type
+                  <select
+                    className="input"
+                    disabled={findLoading || !canSearch}
+                    onChange={(e) => setEmploymentType(e.target.value)}
+                    value={employmentType}
+                  >
+                    <option value="any">Any</option>
+                    <option value="full-time">Full-time</option>
+                    <option value="part-time">Part-time</option>
+                    <option value="contract">Contract</option>
+                    <option value="temporary">Temporary</option>
+                    <option value="internship">Internship</option>
+                    <option value="volunteer">Volunteer</option>
+                  </select>
+                </label>
+              ) : null}
+
+              {platformUi.datePosted ? (
+                <label>
+                  Date posted
+                  <select
+                    className="input"
+                    disabled={findLoading || !canSearch}
+                    onChange={(e) => setDatePosted(e.target.value)}
+                    value={datePosted}
+                  >
+                    <option value="any">Any time</option>
+                    <option value="24h">Last 24 hours</option>
+                    <option value="3d">Last 3 days</option>
+                    <option value="7d">Last 7 days</option>
+                    <option value="30d">Last 30 days</option>
+                  </select>
+                </label>
+              ) : null}
 
               <label>
                 Max jobs (1–50)
