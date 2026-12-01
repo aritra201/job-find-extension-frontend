@@ -28,6 +28,18 @@ const DATE_POSTED_DEFAULT_BY_PLATFORM = {
   naukri: "any",
 };
 
+function datePostedOptions(platformId) {
+  const anyLabel = platformId === "indeed" ? "All dates" : "Any time";
+  const lastWideLabel = platformId === "indeed" ? "Last 14 days" : "Last 30 days";
+  return [
+    { value: "any", label: anyLabel },
+    { value: "24h", label: "Last 24 hours" },
+    { value: "3d", label: "Last 3 days" },
+    { value: "7d", label: "Last 7 days" },
+    { value: "30d", label: lastWideLabel },
+  ];
+}
+
 /** Which Find Jobs filters apply per board (matches backend scrapers). */
 const PLATFORM_UI = {
   linkedin: {
@@ -50,7 +62,8 @@ const PLATFORM_UI = {
     datePosted: true,
     worldwideLocation: true,
     filterTitle: "Indeed filters",
-    filterHint: "Date posted and work mode apply on Indeed. Experience is not used for Indeed search.",
+    filterHint:
+      "Date posted matches Indeed’s «Date posted» chip (fromage). Remote matches the «Remote» chip. Experience is not used on Indeed.",
     rolePlaceholder: "e.g. Nodejs Developer",
     workModeNote: "Remote uses Indeed’s remote filter; hybrid and on-site rely on location keywords.",
   },
@@ -511,11 +524,11 @@ export function FindJobsPage() {
                     onChange={(e) => setDatePosted(e.target.value)}
                     value={datePosted}
                   >
-                    <option value="any">Any time</option>
-                    <option value="24h">Last 24 hours</option>
-                    <option value="3d">Last 3 days</option>
-                    <option value="7d">Last 7 days</option>
-                    <option value="30d">Last 30 days</option>
+                    {datePostedOptions(platform).map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
                   </select>
                 </label>
               ) : null}
