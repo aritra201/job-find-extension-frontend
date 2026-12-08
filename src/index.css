@@ -2149,6 +2149,57 @@ summary {
   font-size: 0.85rem;
 }
 
+.jobs-scrape-stat-saved strong {
+  display: inline-block;
+  min-width: 1.25em;
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.jobs-scrape-stat-saved strong:not(:empty) {
+  animation: jobs-scrape-saved-bump 0.45s ease;
+}
+
+@keyframes jobs-scrape-saved-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.18);
+    color: var(--accent, #2563eb);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.jobs-scrape-saved-pulse {
+  font-size: 0.85em;
+  opacity: 0.85;
+  animation: jobs-scrape-fade-in 0.35s ease;
+}
+
+.jobs-row-just-saved {
+  animation: jobs-row-stream-in 0.65s ease;
+  box-shadow: inset 3px 0 0 var(--accent, #2563eb);
+  background: linear-gradient(
+    90deg,
+    rgba(37, 99, 235, 0.08) 0%,
+    rgba(37, 99, 235, 0.02) 55%,
+    transparent 100%
+  );
+}
+
+@keyframes jobs-row-stream-in {
+  0% {
+    opacity: 0.35;
+    transform: translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .jobs-controls {
   display: grid;
   grid-template-columns: minmax(220px, 1fr) minmax(170px, 220px) auto auto;

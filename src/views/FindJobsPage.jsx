@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import { fetchCities, fetchCountries } from "../api/geoApi";
@@ -182,6 +182,7 @@ export function FindJobsPage() {
   }, [canSearch]);
 
   const hasActiveScrape = runs.some((r) => r.status === "queued" || r.status === "running");
+  const wasScrapingRef = useRef(false);
 
   useEffect(() => {
     if (!canSearch || !hasActiveScrape) return undefined;
@@ -194,8 +195,41 @@ export function FindJobsPage() {
           /* keep last snapshot */
         }
       })();
-    }, 2500);
+    }, 1800);
     return () => window.clearInterval(timer);
+  }, [canSearch, hasActiveScrape]);
+
+  useEffect(() => {
+    if (!canSearch) return;
+    if (hasActiveScrape) {
+      wasScrapingRef.current = true;
+      return;
+    }
+    if (!wasScrapingRef.current) return;
+    wasScrapingRef.current = false;
+
+    void (async () => {
+      try {
+        const res = await getJobScrapingRuns();
+        const list = res.data?.slice(0, 8) ?? res.data ?? [];
+        setRuns(list);
+        const latest = list[0];
+        const saved = latest?.jobs_saved ?? 0;
+        if (saved > 0) {
+          toast.success(
+            <>
+              Job search finished — {saved} new job{saved === 1 ? "" : "s"} saved.{" "}
+              <Link to="/app/jobs">View jobs</Link>
+            </>,
+            { autoClose: 7000 },
+          );
+        } else {
+          toast.info("Job search finished.", { autoClose: 5000 });
+        }
+      } catch {
+        await loadRuns();
+      }
+    })();
   }, [canSearch, hasActiveScrape]);
 
   useEffect(() => {

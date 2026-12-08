@@ -2,17 +2,25 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getJobScrapingRuns } from "../api/jobScrapingApi";
 
 const ACTIVE_STATUSES = new Set(["queued", "running"]);
-const POLL_ACTIVE_MS = 2500;
+const POLL_ACTIVE_MS = 1800;
 const POLL_IDLE_MS = 12000;
 
 /**
- * Polls scraping runs for the current user. Calls `onActiveTick` while any run is queued/running.
+ * Polls scraping runs. Calls `onActiveTick` while queued/running; `onScrapeSettled` once when all finish.
  */
-export function useActiveJobScraping({ enabled = true, onActiveTick } = {}) {
+export function useActiveJobScraping({
+  enabled = true,
+  onActiveTick,
+  onScrapeSettled,
+} = {}) {
   const [activeRuns, setActiveRuns] = useState([]);
   const [runs, setRuns] = useState([]);
   const onActiveTickRef = useRef(onActiveTick);
+  const onScrapeSettledRef = useRef(onScrapeSettled);
+  const wasActiveRef = useRef(false);
+
   onActiveTickRef.current = onActiveTick;
+  onScrapeSettledRef.current = onScrapeSettled;
 
   const refresh = useCallback(async () => {
     if (!enabled) return { active: [], all: [] };
@@ -32,6 +40,7 @@ export function useActiveJobScraping({ enabled = true, onActiveTick } = {}) {
     if (!enabled) {
       setActiveRuns([]);
       setRuns([]);
+      wasActiveRef.current = false;
       return undefined;
     }
 
@@ -39,11 +48,17 @@ export function useActiveJobScraping({ enabled = true, onActiveTick } = {}) {
     let timer = null;
 
     async function tick() {
-      const { active } = await refresh();
+      const { active, all } = await refresh();
       if (cancelled) return;
+
       if (active.length > 0) {
-        await onActiveTickRef.current?.(active);
+        wasActiveRef.current = true;
+        await onActiveTickRef.current?.(active, all);
+      } else if (wasActiveRef.current) {
+        wasActiveRef.current = false;
+        await onScrapeSettledRef.current?.(all);
       }
+
       const delay = active.length > 0 ? POLL_ACTIVE_MS : POLL_IDLE_MS;
       timer = window.setTimeout(tick, delay);
     }

@@ -71,8 +71,14 @@ export function JobScrapingActivityBanner({ activeRuns = [], structuringCount = 
               <span className="jobs-scrape-stat-sep" aria-hidden="true">
                 ·
               </span>
-              <span>
-                Saved <strong>{saved}</strong>
+              <span className="jobs-scrape-stat-saved">
+                Saved <strong key={saved}>{saved}</strong>
+                {saved > 0 ? (
+                  <span className="jobs-scrape-saved-pulse" aria-hidden="true">
+                    {" "}
+                    ↑
+                  </span>
+                ) : null}
               </span>
               {dupes > 0 ? (
                 <>

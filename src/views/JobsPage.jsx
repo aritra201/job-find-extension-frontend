@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { toast } from "react-toastify";
 import { analyzeJob } from "../api/jobAnalysisApi";
 import { getAppliedJobs, getJobs, retryJobStructure, updateJobApplication } from "../api/jobsApi";
 import { JOB_SOURCE_PLATFORMS } from "../constants/enums";
@@ -38,6 +39,45 @@ export function JobsPage({ listMode = "all" }) {
   const [retryBusyId, setRetryBusyId] = useState(null);
   const [applyBusyId, setApplyBusyId] = useState(null);
   const [analyzeBusyId, setAnalyzeBusyId] = useState(null);
+  const [streamHighlightIds, setStreamHighlightIds] = useState(() => new Set());
+
+  const knownJobIdsRef = useRef(null);
+  const scrapingActiveRef = useRef(false);
+  const settleFlashRef = useRef(false);
+  const prevActiveRunsRef = useRef(0);
+
+  const markNewJobRows = useCallback((items) => {
+    const shouldFlash = scrapingActiveRef.current || settleFlashRef.current;
+    let known = knownJobIdsRef.current;
+    if (known === null) {
+      knownJobIdsRef.current = new Set(items.map((j) => j.id));
+      return;
+    }
+    if (!shouldFlash) return;
+
+    const added = [];
+    for (const j of items) {
+      if (!known.has(j.id)) added.push(j.id);
+      known.add(j.id);
+    }
+    if (!added.length) return;
+
+    setStreamHighlightIds((prev) => {
+      const next = new Set(prev);
+      for (const id of added) next.add(id);
+      return next;
+    });
+    for (const id of added) {
+      window.setTimeout(() => {
+        setStreamHighlightIds((prev) => {
+          if (!prev.has(id)) return prev;
+          const next = new Set(prev);
+          next.delete(id);
+          return next;
+        });
+      }, 4500);
+    }
+  }, []);
 
   const loadJobs = useCallback(
     async ({ silent } = {}) => {
@@ -55,6 +95,7 @@ export function JobsPage({ listMode = "all" }) {
         const payload = response.data;
 
         if (Array.isArray(payload)) {
+          if (silent && !isAppliedMode) markNewJobRows(payload);
           setJobs(payload);
           setMeta({
             page: 1,
@@ -66,6 +107,7 @@ export function JobsPage({ listMode = "all" }) {
         }
 
         const items = Array.isArray(payload?.items) ? payload.items : [];
+        if (silent && !isAppliedMode) markNewJobRows(items);
         setJobs(items);
         setMeta({
           page: Number(payload?.page || page),
@@ -81,17 +123,50 @@ export function JobsPage({ listMode = "all" }) {
         }
       }
     },
-    [page, query, sourcePlatform, isAppliedMode]
+    [page, query, sourcePlatform, isAppliedMode, markNewJobRows]
   );
 
   const onScrapeTick = useCallback(async () => {
     await loadJobs({ silent: true });
   }, [loadJobs]);
 
+  const onScrapeSettled = useCallback(
+    async (runs) => {
+      settleFlashRef.current = true;
+      await loadJobs({ silent: true });
+      settleFlashRef.current = false;
+      const latest = runs?.[0];
+      const saved = latest?.jobs_saved ?? 0;
+      if (saved > 0) {
+        toast.success(
+          `Job search finished — ${saved} new job${saved === 1 ? "" : "s"} saved to your list.`,
+          { autoClose: 6000 },
+        );
+      }
+    },
+    [loadJobs],
+  );
+
   const { activeRuns } = useActiveJobScraping({
     enabled: !isAppliedMode,
     onActiveTick: onScrapeTick,
+    onScrapeSettled,
   });
+
+  useEffect(() => {
+    scrapingActiveRef.current = activeRuns.length > 0;
+    if (activeRuns.length > 0 && prevActiveRunsRef.current === 0) {
+      knownJobIdsRef.current = new Set(jobs.map((j) => j.id));
+      if (!query && !sourcePlatform && page !== 1) {
+        setPage(1);
+      }
+    }
+    prevActiveRunsRef.current = activeRuns.length;
+  }, [activeRuns.length, jobs, query, sourcePlatform, page]);
+
+  useEffect(() => {
+    knownJobIdsRef.current = null;
+  }, [page, query, sourcePlatform, isAppliedMode]);
 
   const structuringCount = jobs.filter((job) => job.status === "processing").length;
   const analyzingJobs = jobs.filter(
@@ -341,6 +416,7 @@ export function JobsPage({ listMode = "all" }) {
                       className={[
                         job.is_applied ? "jobs-row-applied" : "",
                         isAnalysisBusy(job) ? "jobs-row-analysis-active" : "",
+                        streamHighlightIds.has(job.id) ? "jobs-row-just-saved" : "",
                       ]
                         .filter(Boolean)
                         .join(" ") || undefined}
