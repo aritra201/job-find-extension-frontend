@@ -168,7 +168,7 @@ export function ProfilePage() {
           {!hasPassword ? (
             <p className="muted" style={{ margin: 0 }}>
               You signed in with Google. Set a password here to use email login and password reset, or use{" "}
-              <strong>Forgot password</strong> from the login screen.
+              <strong>Forgot password</strong> from the login screen or here to set a New Password.
             </p>
           ) : (
             <p className="muted" style={{ margin: 0 }}>

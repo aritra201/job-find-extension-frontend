@@ -1,5 +1,6 @@
 export const JOB_SOURCE_PLATFORMS = [
   "linkedin",
+  "naukri",
   "indeed",
   "glassdoor",
   "apna",
