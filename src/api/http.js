@@ -10,24 +10,46 @@ const REFRESH_LOCK = "hirereach-token-refresh";
 const ACCESS_REFRESH_SKEW_MS = 60_000;
 
 function extractErrorMessage(payload, status) {
-  const raw = payload?.message;
-  if (typeof raw === "string" && raw.trim()) return raw;
-  if (Array.isArray(raw) && raw.length) return raw.join(", ");
-  if (payload?.is_error && typeof payload?.message === "string") {
-    return payload.message;
+  if (typeof payload === "string" && payload.trim()) {
+    return payload.trim();
   }
-  return `Request failed with status ${status}`;
+
+  if (payload && typeof payload === "object") {
+    const raw = payload.message;
+    if (typeof raw === "string" && raw.trim()) return raw.trim();
+    if (Array.isArray(raw) && raw.length) {
+      return raw.map((part) => String(part)).join(", ");
+    }
+    if (typeof payload.error === "string" && payload.error.trim() && payload.error !== "Bad Request") {
+      return payload.error.trim();
+    }
+    if (payload.is_error && typeof payload.message === "string" && payload.message.trim()) {
+      return payload.message.trim();
+    }
+  }
+
+  if (status === 429) {
+    return "Too many attempts. Please wait a few minutes and try again.";
+  }
+  if (status === 401) {
+    return "Your session expired. Please sign in again.";
+  }
+
+  return `Something went wrong (${status}). Please try again.`;
 }
 
 async function parseResponseOrThrow(response) {
   let payload = null;
-  try {
-    payload = await response.json();
-  } catch {
-    payload = null;
+  const rawText = await response.text();
+  if (rawText) {
+    try {
+      payload = JSON.parse(rawText);
+    } catch {
+      payload = rawText;
+    }
   }
 
-  if (!response.ok || payload?.is_error) {
+  if (!response.ok || (payload && typeof payload === "object" && payload.is_error)) {
     const message = extractErrorMessage(payload, response.status);
     const error = new Error(message);
     error.status = response.status;

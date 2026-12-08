@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { toast } from "react-toastify";
 import { forgotPassword } from "../api/authApi";
 import { HIREREACH_LOGO_URL } from "../constants/branding";
 
@@ -16,9 +17,15 @@ export function ForgotPasswordPage() {
     setError("");
     try {
       const response = await forgotPassword({ email });
-      setMessage(response.message || "Password reset request sent");
+      const successText =
+        response.message ||
+        "If this email is registered, we sent a password reset link. Check your inbox.";
+      setMessage(successText);
+      toast.success(successText, { autoClose: 6000 });
     } catch (err) {
-      setError(err.message || "Request failed");
+      const failText = err.message || "Request failed";
+      setError(failText);
+      toast.error(failText);
     } finally {
       setLoading(false);
     }
