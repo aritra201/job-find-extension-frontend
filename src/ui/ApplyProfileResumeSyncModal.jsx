@@ -78,48 +78,56 @@ export function ApplyProfileResumeSyncModal({
       <div
         aria-labelledby="apply-profile-sync-title"
         aria-modal="true"
-        className="modal-card resume-upload-modal-card apply-profile-sync-modal"
+        className="modal-card resume-upload-modal-card apply-profile-sync-modal apply-profile-sync-modal-shell"
         role="dialog"
       >
         {step === "prompt" ? (
           <>
-            <div className="resume-upload-modal-header">
-              <h3 id="apply-profile-sync-title">Save extract to Apply Profile?</h3>
-              <button aria-label="Close" className="resume-upload-modal-close" onClick={onClose} type="button">
-                ×
-              </button>
-            </div>
-            <p className="muted" style={{ margin: 0 }}>
-              Resume extraction is complete. Map structured fields (role, company, location, links, summary)
-              into your <strong>Apply Profile</strong> to help job search and autofill. You can review and edit
-              before saving.
-            </p>
-            <div className="modal-actions resume-upload-modal-actions">
-              <button className="ghost-btn" onClick={onClose} type="button">
-                Skip for now
-              </button>
-              <button className="primary-btn" onClick={() => setStep("preview")} type="button">
-                Preview &amp; save
-              </button>
+            <header className="apply-profile-sync-modal-header">
+              <div className="resume-upload-modal-header">
+                <h3 id="apply-profile-sync-title">Save extract to Apply Profile?</h3>
+                <button aria-label="Close" className="resume-upload-modal-close" onClick={onClose} type="button">
+                  ×
+                </button>
+              </div>
+              <p className="muted apply-profile-sync-intro">
+                Resume extraction is complete. Map structured fields (role, company, location, links, summary)
+                into your <strong>Apply Profile</strong> to help job search and autofill. You can review and edit
+                before saving.
+              </p>
+            </header>
+            <div className="apply-profile-sync-modal-scroll">
+              <div className="modal-actions resume-upload-modal-actions">
+                <button className="ghost-btn" onClick={onClose} type="button">
+                  Skip for now
+                </button>
+                <button className="primary-btn" onClick={() => setStep("preview")} type="button">
+                  Preview &amp; save
+                </button>
+              </div>
             </div>
           </>
         ) : (
           <>
-            <div className="resume-upload-modal-header">
-              <h3 id="apply-profile-sync-title">Mapped fields preview</h3>
-              <button aria-label="Close" className="resume-upload-modal-close" onClick={onClose} type="button">
-                ×
-              </button>
-            </div>
-            {meta ? (
-              <p className="muted apply-profile-sync-source">
-                From <strong>{meta.file_name}</strong> — empty profile fields are filled from extract; edit anything
-                below.
-              </p>
-            ) : null}
+            <header className="apply-profile-sync-modal-header">
+              <div className="resume-upload-modal-header">
+                <h3 id="apply-profile-sync-title">Mapped fields preview</h3>
+                <button aria-label="Close" className="resume-upload-modal-close" onClick={onClose} type="button">
+                  ×
+                </button>
+              </div>
+              {meta ? (
+                <p className="muted apply-profile-sync-source">
+                  From <strong>{meta.file_name}</strong> — empty profile fields are filled from extract; edit
+                  anything below.
+                </p>
+              ) : null}
+            </header>
+            <div className="apply-profile-sync-modal-scroll">
             {loading ? <p className="muted">Loading mapping…</p> : null}
             {error ? <p className="error-text">{error}</p> : null}
             {!loading && preview.length ? (
+              <div className="table-wrap apply-profile-mapping-wrap">
               <table className="table apply-profile-mapping-table">
                 <thead>
                   <tr>
@@ -138,6 +146,7 @@ export function ApplyProfileResumeSyncModal({
                   ))}
                 </tbody>
               </table>
+              </div>
             ) : null}
             {form ? (
               <form
@@ -228,6 +237,7 @@ export function ApplyProfileResumeSyncModal({
                 </div>
               </form>
             ) : null}
+            </div>
           </>
         )}
       </div>

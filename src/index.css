@@ -3437,7 +3437,51 @@ summary {
 .apply-profile-sync-modal {
   width: min(560px, calc(100vw - 2rem));
   max-height: min(92vh, calc(100dvh - 2rem));
-  overflow: auto;
+}
+
+.resume-upload-modal-card.apply-profile-sync-modal-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.apply-profile-sync-modal-header {
+  flex-shrink: 0;
+  display: grid;
+  gap: 0.55rem;
+  padding: 1.15rem 1.35rem 0.9rem;
+  border-bottom: 1px solid var(--separator);
+}
+
+.apply-profile-sync-modal-header .resume-upload-modal-header {
+  margin: 0;
+}
+
+.apply-profile-sync-intro,
+.apply-profile-sync-modal-header .apply-profile-sync-source {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.apply-profile-sync-intro strong,
+.apply-profile-sync-source strong {
+  color: var(--ink-950);
+}
+
+.apply-profile-sync-modal-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0.9rem 1.35rem 1.2rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.apply-profile-mapping-wrap {
+  margin-bottom: 0.85rem;
 }
 
 .apply-profile-mapping-table {
@@ -3447,11 +3491,6 @@ summary {
 .apply-profile-mapping-table td,
 .apply-profile-mapping-table th {
   vertical-align: top;
-}
-
-.apply-profile-sync-source {
-  margin: 0;
-  font-size: 0.92rem;
 }
 
 .topbar-actions {
