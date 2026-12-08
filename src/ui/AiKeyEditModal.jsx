@@ -12,6 +12,7 @@ import {
   providerLabel,
 } from "../constants/aiModels";
 import { ModalLayer } from "./ModalLayer";
+import { SecretKeyInput } from "./SecretKeyInput";
 
 export function AiKeyEditModal({ row, onClose, onSaved }) {
   const [saving, setSaving] = useState(false);
@@ -74,21 +75,24 @@ export function AiKeyEditModal({ row, onClose, onSaved }) {
       <div
         aria-labelledby="ai-key-edit-title"
         aria-modal="true"
-        className="modal-card-solid ai-key-setup-modal-card"
+        className="modal-card-solid ai-key-setup-modal-card ai-key-modal-shell"
         role="dialog"
       >
-        <div className="resume-upload-modal-header">
-          <h3 id="ai-key-edit-title">Edit API key</h3>
-          <button aria-label="Close" className="resume-upload-modal-close" onClick={onClose} type="button">
-            ×
-          </button>
-        </div>
-        <p className="ai-key-setup-modal-copy">
-          Update the label, provider, model, or replace the key for{" "}
-          <strong>{row.key_name || providerLabel(row.ai_provider)}</strong>
-          {row.is_active ? " (currently active)" : ""}. Leave API key blank to keep the existing value.
-        </p>
-        <form className="form-grid ai-key-config-form" onSubmit={handleSubmit}>
+        <header className="ai-key-modal-header">
+          <div className="resume-upload-modal-header">
+            <h3 id="ai-key-edit-title">Edit API key</h3>
+            <button aria-label="Close" className="resume-upload-modal-close" onClick={onClose} type="button">
+              ×
+            </button>
+          </div>
+          <p className="ai-key-setup-modal-copy">
+            Update the label, provider, model, or replace the key for{" "}
+            <strong>{row.key_name || providerLabel(row.ai_provider)}</strong>
+            {row.is_active ? " (currently active)" : ""}. Leave API key blank to keep the existing value.
+          </p>
+        </header>
+        <div className="ai-key-modal-scroll">
+        <form className="form-grid ai-key-config-form ai-key-config-form-modal" onSubmit={handleSubmit}>
           <label>
             Key name
             <input
@@ -128,11 +132,9 @@ export function AiKeyEditModal({ row, onClose, onSaved }) {
           <label>
             New API key (optional)
             <span className="ai-key-config-key-hint">Current masked: {row.api_key_preview || "—"}</span>
-            <input
-              className="input"
-              onChange={(e) => setApiKey(e.target.value)}
+            <SecretKeyInput
+              onChange={setApiKey}
               placeholder="Paste only if replacing the key"
-              type="password"
               value={apiKey}
             />
           </label>
@@ -145,6 +147,7 @@ export function AiKeyEditModal({ row, onClose, onSaved }) {
             </button>
           </div>
         </form>
+        </div>
       </div>
     </ModalLayer>
   );

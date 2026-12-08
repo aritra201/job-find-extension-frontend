@@ -9,28 +9,32 @@ export function AiKeyAddModal({ onClose, onSaved }) {
       <div
         aria-labelledby="ai-key-add-title"
         aria-modal="true"
-        className="modal-card-solid ai-key-setup-modal-card"
+        className="modal-card-solid ai-key-setup-modal-card ai-key-modal-shell"
         role="dialog"
       >
-        <div className="resume-upload-modal-header">
-          <h3 id="ai-key-add-title">Add API key</h3>
-          <button aria-label="Close" className="resume-upload-modal-close" onClick={onClose} type="button">
-            ×
-          </button>
+        <header className="ai-key-modal-header">
+          <div className="resume-upload-modal-header">
+            <h3 id="ai-key-add-title">Add API key</h3>
+            <button aria-label="Close" className="resume-upload-modal-close" onClick={onClose} type="button">
+              ×
+            </button>
+          </div>
+          <p className="ai-key-setup-modal-copy">
+            Choose OpenAI or Gemini, pick a model, and paste your key. The new key becomes{" "}
+            <strong>active</strong> automatically.
+          </p>
+        </header>
+        <div className="ai-key-modal-scroll">
+          <AiKeyConfigForm
+            layout="modal"
+            onSaved={() => {
+              onSaved?.();
+              onClose?.();
+            }}
+            showIntroNote={false}
+            submitLabel="Add API key"
+          />
         </div>
-        <p className="ai-key-setup-modal-copy">
-          Choose OpenAI or Gemini, pick a model, and paste your key. The new key becomes{" "}
-          <strong>active</strong> automatically.
-        </p>
-        <AiKeyConfigForm
-          layout="modal"
-          onSaved={() => {
-            onSaved?.();
-            onClose?.();
-          }}
-          showIntroNote={false}
-          submitLabel="Add API key"
-        />
       </div>
     </ModalLayer>
   );
@@ -42,32 +46,36 @@ export function AiKeySetupModal({ onClose, onSaved, title = "Set your AI provide
       <div
         aria-labelledby="ai-key-setup-title"
         aria-modal="true"
-        className="modal-card-solid ai-key-setup-modal-card"
+        className="modal-card-solid ai-key-setup-modal-card ai-key-modal-shell"
         role="dialog"
       >
-        <div className="resume-upload-modal-header">
-          <h3 id="ai-key-setup-title">{title}</h3>
-          <button aria-label="Close" className="resume-upload-modal-close" onClick={onClose} type="button">
-            ×
-          </button>
+        <header className="ai-key-modal-header">
+          <div className="resume-upload-modal-header">
+            <h3 id="ai-key-setup-title">{title}</h3>
+            <button aria-label="Close" className="resume-upload-modal-close" onClick={onClose} type="button">
+              ×
+            </button>
+          </div>
+          <p className="ai-key-setup-modal-copy">
+            Resume extraction and other AI features use your own API key. Choose a provider, model, and paste
+            your key below.
+          </p>
+        </header>
+        <div className="ai-key-modal-scroll">
+          <AiKeyConfigForm
+            layout="modal"
+            onSaved={() => {
+              onSaved?.();
+              onClose?.();
+            }}
+            submitLabel="Add key & continue"
+          />
+          <p className="ai-key-setup-modal-footnote">
+            <Link onClick={onClose} to="/app/api-keys">
+              Open full API Key Config page
+            </Link>
+          </p>
         </div>
-        <p className="ai-key-setup-modal-copy">
-          Resume extraction and other AI features use your own API key. Choose a provider, model, and paste
-          your key below.
-        </p>
-        <AiKeyConfigForm
-          layout="modal"
-          onSaved={() => {
-            onSaved?.();
-            onClose?.();
-          }}
-          submitLabel="Add key & continue"
-        />
-        <p className="ai-key-setup-modal-footnote">
-          <Link onClick={onClose} to="/app/api-keys">
-            Open full API Key Config page
-          </Link>
-        </p>
       </div>
     </ModalLayer>
   );

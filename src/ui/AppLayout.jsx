@@ -3,6 +3,7 @@ import { HIREREACH_LOGO_URL } from "../constants/branding";
 import { useAuth } from "../state/useAuth";
 import { ResumeParseSyncProvider } from "../state/ResumeParseSyncContext";
 import { ResumeUploadPromptModal } from "./ResumeUploadPromptModal";
+import { ThemeToggle } from "./ThemeToggle.jsx";
 
 const navItems = [
   { to: "/app/dashboard", label: "Dashboard" },
@@ -42,13 +43,16 @@ export function AppLayout() {
             Track opportunities, stay organized, and move faster with focused outreach.
           </p>
         </div>
-        <button
-          className="ghost-btn topbar-logout-btn"
-          onClick={handleLogout}
-          type="button"
-        >
-          Logout
-        </button>
+        <div className="topbar-actions">
+          <ThemeToggle />
+          <button
+            className="ghost-btn topbar-logout-btn"
+            onClick={handleLogout}
+            type="button"
+          >
+            Logout
+          </button>
+        </div>
       </header>
 
       <div className="app-grid">

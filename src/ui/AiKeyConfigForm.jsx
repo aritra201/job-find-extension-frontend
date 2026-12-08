@@ -9,6 +9,7 @@ import {
   DEFAULT_OPENAI_MODEL,
   modelsForProvider,
 } from "../constants/aiModels";
+import { SecretKeyInput } from "./SecretKeyInput";
 
 export function AiKeyConfigForm({
   onSaved,
@@ -134,16 +135,14 @@ export function AiKeyConfigForm({
       ) : null}
       <label>
         API key
-        <input
-          className="input"
-          onChange={(e) => setApiKey(e.target.value)}
+        <SecretKeyInput
+          onChange={setApiKey}
           placeholder={
             Number(provider) === AI_PROVIDER.GEMINI
               ? "Paste your Gemini API key"
               : "Paste your provider API key"
           }
           required
-          type="password"
           value={apiKey}
         />
       </label>

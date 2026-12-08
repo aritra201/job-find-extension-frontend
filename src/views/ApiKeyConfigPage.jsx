@@ -45,7 +45,7 @@ export function ApiKeyConfigPage() {
         <div className="ai-key-active-banner" role="status">
           <span className="ai-key-active-banner-label">In use now</span>
           <strong>
-           {summary.active.key_name} . {providerLabel(summary.active.ai_provider)} · {summary.active.api_model}
+            {summary.active.key_name} · {providerLabel(summary.active.ai_provider)} · {summary.active.api_model}
           </strong>
         </div>
       ) : !loading ? (

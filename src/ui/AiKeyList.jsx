@@ -194,12 +194,14 @@ export function AiKeyList({ items, onChanged }) {
                   <h4 className="ai-key-entry-name" title={row.key_name}>
                     {row.key_name || providerLabel(row.ai_provider)}
                   </h4>
-                  <span className="ai-key-entry-provider">{providerLabel(row.ai_provider)}</span>
-                  {row.is_active ? (
-                    <span className="status-pill status-parsed ai-key-status-pill">Active</span>
-                  ) : (
-                    <span className="status-pill status-uploaded ai-key-status-pill">Inactive</span>
-                  )}
+                  <div className="ai-key-entry-title-row">
+                    <span className="ai-key-entry-provider">{providerLabel(row.ai_provider)}</span>
+                    {row.is_active ? (
+                      <span className="status-pill status-parsed ai-key-status-pill">Active</span>
+                    ) : (
+                      <span className="status-pill status-inactive ai-key-status-pill">Inactive</span>
+                    )}
+                  </div>
                 </div>
                 <code className="ai-key-entry-model" title={row.api_model}>
                   {row.api_model}
