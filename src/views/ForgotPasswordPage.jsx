@@ -68,9 +68,6 @@ export function ForgotPasswordPage() {
           </button>
         </form>
         <div className="auth-links auth-links-verify">
-          <Link className="ghost-btn auth-link-pill" to="/reset-password">
-            Already have reset token?
-          </Link>
           <Link className="ghost-btn auth-link-pill" to="/login">
             Back to login
           </Link>

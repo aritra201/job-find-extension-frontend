@@ -124,6 +124,74 @@ label {
   border-color: var(--control-focus-border);
 }
 
+.file-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.38rem 0.55rem 0.38rem 0.4rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.7rem;
+  background: var(--control-bg);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.file-input-wrap:hover {
+  border-color: var(--control-border-hover);
+}
+
+.file-input-wrap:has(.file-input-overlay:focus-visible) {
+  outline: 2px solid var(--control-focus-ring);
+  outline-offset: 0;
+  border-color: var(--control-focus-border);
+}
+
+.file-input-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.55rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  font-family: var(--sans);
+  color: var(--ink-800);
+  background: var(--btn-ghost-bg);
+  border: 1px solid var(--btn-ghost-border);
+  pointer-events: none;
+  user-select: none;
+}
+
+.file-input-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
+  color: var(--ink-500);
+  pointer-events: none;
+}
+
+.file-input-name--chosen {
+  color: var(--ink-800);
+  font-weight: 500;
+}
+
+.file-input-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+
 .password-wrap {
   position: relative;
   width: 100%;
@@ -354,12 +422,6 @@ label {
   color: var(--error-fg);
   background: color-mix(in srgb, var(--error-fg) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--error-fg) 32%, transparent);
-}
-
-.auth-token-input {
-  font-family: var(--mono);
-  font-size: 0.82rem;
-  letter-spacing: 0.01em;
 }
 
 .auth-card .form-grid .primary-btn {
@@ -1256,7 +1318,7 @@ body {
   min-width: 0;
 }
 
-.resume-upload-modal-card .input[type="file"] {
+.resume-upload-modal-card .file-input-wrap {
   max-width: 100%;
   box-sizing: border-box;
 }
@@ -3115,11 +3177,9 @@ summary {
   font-size: 0.82rem;
 }
 
-.resumes-page .resumes-upload-form .input[type="file"] {
+.resumes-page .resumes-upload-form .file-input-wrap {
   width: 100%;
   max-width: 100%;
-  padding: 0.5rem 0.6rem;
-  font-size: 1rem;
 }
 
 .resumes-page .resumes-file-link {
@@ -3165,9 +3225,9 @@ summary {
     justify-content: center;
   }
 
-  .resume-upload-modal-card .input[type="file"] {
-    font-size: 0.88rem;
-    padding: 0.5rem 0.55rem;
+  .resume-upload-modal-card .file-input-chip {
+    font-size: 0.8rem;
+    padding: 0.35rem 0.65rem;
   }
 
   .resumes-page .section-head p {

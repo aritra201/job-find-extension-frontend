@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { uploadResume } from "../api/resumeApi";
+import { FileInput } from "./FileInput";
 import { ModalLayer } from "./ModalLayer";
 import { ResumeExtractChoice } from "./ResumeExtractChoice";
 
@@ -67,15 +68,11 @@ export function FindJobsResumeGateModal({ open, onUploaded }) {
             <form className="form-grid" onSubmit={handleSubmit}>
               <label>
                 Resume file (.pdf, .doc, .docx)
-                <input
-                  accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                  className="input"
-                  onChange={(event) => {
-                    const selected = event.target.files?.[0] || null;
+                <FileInput
+                  onFileChange={(selected) => {
                     setFile(selected);
                     setFileName(selected?.name || "");
                   }}
-                  type="file"
                 />
               </label>
               <label>

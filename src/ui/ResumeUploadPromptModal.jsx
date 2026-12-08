@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import { getResumes, uploadResume } from "../api/resumeApi";
 import { isResumeUploadPromptDismissed, setResumeUploadPromptDismissed } from "../api/session";
+import { FileInput } from "./FileInput";
 import { ModalLayer } from "./ModalLayer";
 import { ResumeExtractChoice } from "./ResumeExtractChoice";
 
@@ -140,15 +141,11 @@ export function ResumeUploadPromptModal({ user }) {
             <form className="form-grid" onSubmit={handleSubmit}>
               <label>
                 Resume file (.pdf, .doc, .docx)
-                <input
-                  accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                  className="input"
-                  onChange={(event) => {
-                    const selectedFile = event.target.files?.[0] || null;
+                <FileInput
+                  onFileChange={(selectedFile) => {
                     setFile(selectedFile);
                     setFileName(selectedFile?.name || "");
                   }}
-                  type="file"
                 />
               </label>
               <label>

@@ -102,7 +102,7 @@ export function JobDetailPage() {
   return (
     <section className="section-stack">
       <header className="section-head">
-        <h2>Job detail #{job.id}</h2>
+        <h2>Job detail</h2>
         <p>Full captured job payload and lifecycle details (IST time format).</p>
         <div className="inline-actions">
           <button
@@ -129,9 +129,9 @@ export function JobDetailPage() {
         <p>
           <strong>Title:</strong> {job.title}
         </p>
-        <p>
+        {/* <p>
           <strong>User ID:</strong> {formatValue(job.user_id)}
-        </p>
+        </p> */}
         <p>
           <strong>Company:</strong> {job.company_name}
         </p>
@@ -177,7 +177,7 @@ export function JobDetailPage() {
           <strong>Applied:</strong> {job.is_applied ? "Yes" : "No"}
         </p>
         <p>
-          <strong>Created at (IST):</strong>{" "}
+          <strong>Scraped at (IST):</strong>{" "}
           {formatDateTimeIST(job.createdAt || job.created_at)}
         </p>
         <p>

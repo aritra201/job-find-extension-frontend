@@ -5,6 +5,7 @@ import { useAiGatedResumeParse } from "../hooks/useAiGatedResumeParse";
 import { useResumeParseSync } from "../state/ResumeParseSyncContext";
 import { AiKeyInvalidModal, AiKeySetupModal } from "../ui/AiKeyModals";
 import { ResumeExtractChoice } from "../ui/ResumeExtractChoice";
+import { FileInput } from "../ui/FileInput";
 import { StatusPill } from "../ui/StatusPill";
 import { bytesToSize } from "../utils/format";
 import { resumeParseUserMessage } from "../utils/resumeParseUserMessage";
@@ -23,6 +24,7 @@ export function ResumesPage() {
   const [deleting, setDeleting] = useState(false);
   const [file, setFile] = useState(null);
   const [fileName, setFileName] = useState("");
+  const [uploadFieldKey, setUploadFieldKey] = useState(0);
   const [error, setError] = useState("");
   const [confirmTarget, setConfirmTarget] = useState(null);
   const [postUploadResume, setPostUploadResume] = useState(null);
@@ -90,6 +92,7 @@ export function ResumesPage() {
       toast.success(response.message || "Resume uploaded");
       setFile(null);
       setFileName("");
+      setUploadFieldKey((key) => key + 1);
       setPostUploadResume(response.data || null);
       await loadResumes();
     } catch (err) {
@@ -170,16 +173,13 @@ export function ResumesPage() {
       >
         <label>
           Resume file (.pdf, .doc, .docx)
-          <input
-            accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-            className="input"
-            onChange={(event) => {
-              const selectedFile = event.target.files?.[0] || null;
+          <FileInput
+            key={uploadFieldKey}
+            onFileChange={(selectedFile) => {
               setFile(selectedFile);
               setFileName(selectedFile?.name || "");
             }}
             required
-            type="file"
           />
         </label>
         <label>
@@ -269,7 +269,7 @@ export function ResumesPage() {
 
       {selectedResume ? (
         <article className="card resumes-detail-card">
-          <h3>Resume detail #{selectedResume.id}</h3>
+          <h3>Resume detail</h3>
           <p>
             <strong>Type:</strong> {selectedResume.file_type || "Unknown"}
           </p>
