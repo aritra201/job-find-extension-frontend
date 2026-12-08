@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getApplyProfile, upsertApplyProfile } from "../api/applyProfileApi";
+import { HIREREACH_EXTENSION_DOWNLOAD_URL } from "../constants/extension";
 import { applyProfileToForm, applyProfileToPayload, APPLY_PROFILE_EMPTY } from "../utils/applyProfileForm";
 import { ApplyProfileResumeSyncModal } from "../ui/ApplyProfileResumeSyncModal";
 
@@ -120,6 +121,33 @@ export function ApplyProfilePage() {
           Fill from parsed resume
         </button>
       </header>
+
+      <article className="extension-tip-banner apply-profile-extension-tip" role="note">
+        <span className="extension-tip-label">Chrome extension</span>
+        <div className="extension-tip-body">
+          <p className="extension-tip-lead">
+            Install the HireReach extension to autofill job applications with this profile plus your parsed
+            resume. You can also save a single job from a posting page or run batch Find &amp; Save Jobs from the
+            popup.
+          </p>
+          <ul className="extension-tip-notes muted">
+            <li>Download the zip, extract it, then in Chrome open <strong>chrome://extensions</strong> → Developer mode → Load unpacked.</li>
+            <li>
+              Sign in with the same email and password as this dashboard. Already signed in here? Refresh this
+              page, then open the extension — it picks up your session and logs in automatically.
+            </li>
+            <li>Save this Apply Profile first so autofill can fill CTC, notice period, location, and similar fields.</li>
+          </ul>
+          <a
+            className="ghost-btn extension-tip-download"
+            href={HIREREACH_EXTENSION_DOWNLOAD_URL}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Download extension
+          </a>
+        </div>
+      </article>
 
       {loadError ? <p className="error-text">{loadError}</p> : null}
 
