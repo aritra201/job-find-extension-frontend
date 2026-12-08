@@ -61,9 +61,7 @@ export function SignupPage() {
           }}
         />
 
-        <p className="muted" style={{ textAlign: "center", margin: "12px 0" }}>
-          or continue with email
-        </p>
+        <p className="auth-divider">or continue with email</p>
 
         <form className="form-grid" onSubmit={handleSubmit}>
           <label>
@@ -91,7 +89,12 @@ export function SignupPage() {
           </button>
         </form>
         <div className="auth-links">
-          <Link to="/login">Already have an account? Login</Link>
+          <Link className="ghost-btn auth-link-pill" to="/login">
+            Login
+          </Link>
+          <Link className="ghost-btn auth-link-pill" to="/forgot-password">
+            Forgot password
+          </Link>
         </div>
       </section>
     </div>

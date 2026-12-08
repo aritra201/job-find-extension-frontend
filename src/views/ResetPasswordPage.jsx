@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { resetPassword } from "../api/authApi";
+import { HIREREACH_LOGO_URL } from "../constants/branding";
 import { PasswordField } from "../ui/PasswordField";
 
 export function ResetPasswordPage() {
@@ -45,8 +46,13 @@ export function ResetPasswordPage() {
   return (
     <div className="auth-shell">
       <section className="auth-card auth-card-elevated">
-        <p className="eyebrow">Reset Password</p>
+        <div className="auth-brand-row">
+          <img alt="HireReach logo" className="auth-brand-logo" src={HIREREACH_LOGO_URL} />
+          <p className="eyebrow">HireReach</p>
+        </div>
+        <p className="eyebrow">Reset password</p>
         <h1>Set a new password</h1>
+        <p className="muted">Paste the token from your email and choose a new password.</p>
         <form
           className="form-grid"
           onSubmit={handleSubmit}
@@ -54,13 +60,16 @@ export function ResetPasswordPage() {
           <label>
             Reset token
             <input
-              className="input"
+              autoComplete="off"
+              className="input auth-token-input"
               onChange={(event) => setToken(event.target.value)}
               required
+              spellCheck={false}
               value={token}
             />
           </label>
           <PasswordField
+            autoComplete="new-password"
             label="New password"
             minLength={6}
             onChange={setNewPassword}
@@ -68,13 +77,18 @@ export function ResetPasswordPage() {
             value={newPassword}
           />
           <PasswordField
+            autoComplete="new-password"
             label="Confirm password"
             minLength={6}
             onChange={setConfirmPassword}
             required
             value={confirmPassword}
           />
-          {error ? <p className="error-text">{error}</p> : null}
+          {error ? (
+            <p className="auth-inline-alert auth-inline-alert--error" role="alert">
+              {error}
+            </p>
+          ) : null}
           <button
             className="primary-btn"
             disabled={loading}
@@ -83,8 +97,13 @@ export function ResetPasswordPage() {
             {loading ? "Resetting..." : "Reset password"}
           </button>
         </form>
-        <div className="auth-links">
-          <Link to="/login">Back to login</Link>
+        <div className="auth-links auth-links-verify">
+          <Link className="ghost-btn auth-link-pill" to="/forgot-password">
+            Request new link
+          </Link>
+          <Link className="ghost-btn auth-link-pill" to="/login">
+            Back to login
+          </Link>
         </div>
       </section>
     </div>

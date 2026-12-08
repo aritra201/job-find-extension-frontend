@@ -53,9 +53,7 @@ export function LoginPage() {
           }}
         />
 
-        <p className="muted" style={{ textAlign: "center", margin: "12px 0" }}>
-          or sign in with email
-        </p>
+        <p className="auth-divider">or sign in with email</p>
 
         <form className="form-grid" onSubmit={handleSubmit}>
           <label>
@@ -82,8 +80,12 @@ export function LoginPage() {
           </button>
         </form>
         <div className="auth-links">
-          <Link to="/signup">Create account</Link>
-          <Link to="/forgot-password">Forgot password</Link>
+          <Link className="ghost-btn auth-link-pill" to="/signup">
+            Create account
+          </Link>
+          <Link className="ghost-btn auth-link-pill" to="/forgot-password">
+            Forgot password
+          </Link>
         </div>
       </section>
     </div>

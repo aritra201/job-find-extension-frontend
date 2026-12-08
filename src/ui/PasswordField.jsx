@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { IconEye } from "./IconEye.jsx";
 
 export function PasswordField({
   label,
@@ -14,7 +15,7 @@ export function PasswordField({
   return (
     <label className="password-field-label">
       {label}
-      <div className="password-wrap">
+      <div className="password-wrap secret-key-wrap">
         <input
           autoComplete={autoComplete}
           className="input password-input"
@@ -27,11 +28,12 @@ export function PasswordField({
         />
         <button
           aria-label={visible ? "Hide password" : "Show password"}
-          className="password-toggle-btn"
+          aria-pressed={visible}
+          className="secret-key-toggle-btn"
           onClick={() => setVisible((prev) => !prev)}
           type="button"
         >
-          {visible ? "Hide" : "Show"}
+          <IconEye hidden={visible} />
         </button>
       </div>
     </label>

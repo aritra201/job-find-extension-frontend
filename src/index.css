@@ -135,6 +135,10 @@ label {
   padding-right: 5.2rem;
 }
 
+.password-wrap.secret-key-wrap .password-input:not(.secret-key-input) {
+  padding-right: 2.85rem;
+}
+
 .secret-key-wrap .secret-key-input {
   padding-right: 2.85rem;
   font-family: var(--mono);
@@ -263,9 +267,111 @@ label {
 }
 
 .auth-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  border-top: 1px solid var(--separator);
+  padding-top: 1rem;
+  margin-top: 0.2rem;
+}
+
+.auth-link-pill {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 2.65rem;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  justify-self: stretch;
+  box-sizing: border-box;
+}
+
+.auth-link-pill:hover,
+.auth-link-pill:focus-visible {
+  text-decoration: none;
+}
+
+.auth-links:has(> :only-child) {
+  grid-template-columns: 1fr;
+}
+
+.auth-links > :only-child {
+  grid-column: 1 / -1;
+}
+
+.auth-links > * {
+  min-width: 0;
+  justify-self: stretch;
+}
+
+.auth-card .auth-links .auth-link-pill,
+.auth-card .auth-links a.auth-link-pill,
+.auth-card .auth-links a.ghost-btn {
+  color: var(--ink-800);
+}
+
+.auth-card .auth-links a.auth-link-pill:hover,
+.auth-card .auth-links a.auth-link-pill:focus-visible,
+.auth-card .auth-links a.ghost-btn:hover,
+.auth-card .auth-links a.ghost-btn:focus-visible {
+  color: var(--ink-800);
+  text-decoration: none;
+}
+
+.auth-card .auth-links a.ghost-btn.auth-link-pill:visited {
+  color: var(--ink-800);
+}
+
+.auth-card .auth-links .ghost-btn.auth-link-pill {
+  color: var(--ink-800);
+  line-height: 1.25;
+}
+
+.auth-links-verify {
+  margin-top: 0.75rem;
+}
+
+.auth-card .auth-inline-alert {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.6rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.auth-card .auth-inline-alert--success {
+  color: var(--success-fg);
+  background: color-mix(in srgb, var(--success-fg) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--success-fg) 38%, transparent);
+}
+
+.auth-card .auth-inline-alert--error {
+  color: var(--error-fg);
+  background: color-mix(in srgb, var(--error-fg) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--error-fg) 32%, transparent);
+}
+
+.auth-token-input {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.01em;
+}
+
+.auth-card .form-grid .primary-btn {
+  width: 100%;
+  margin-top: 0.1rem;
+}
+
+.auth-divider {
+  text-align: center;
+  margin: 0.35rem 0 0.15rem;
+  font-size: 0.9rem;
+  color: var(--ink-500);
 }
 
 .separator {
@@ -1974,44 +2080,33 @@ body {
   font-family: var(--mono, ui-monospace, monospace);
   text-align: center;
   border-radius: var(--radius-sm, 10px);
-  /* Match `.input`: dark border on light bg (not `--line`, which is white/faint on glass cards). */
-  border: 2px solid rgba(12, 28, 48, 0.22);
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--ink-900);
+  border: 2px solid var(--control-border);
+  background: var(--control-bg);
+  color: var(--ink-950);
   box-shadow: inset 0 1px 2px rgba(2, 11, 24, 0.06);
   transition: border-color 120ms ease, box-shadow 120ms ease, transform 100ms ease;
 }
 
 .otp-digit:focus {
   outline: none;
-  border-color: rgba(28, 169, 201, 0.65);
+  border-color: var(--control-focus-border);
   box-shadow:
-    0 0 0 3px rgba(34, 184, 207, 0.22),
+    0 0 0 3px color-mix(in srgb, var(--control-focus-ring) 45%, transparent),
     inset 0 1px 2px rgba(2, 11, 24, 0.06);
 }
 
 .otp-digit:hover:not(:disabled) {
-  border-color: rgba(12, 28, 48, 0.35);
+  border-color: var(--control-focus-border);
 }
 
 .otp-digit:disabled {
   opacity: 0.65;
 }
 
-.auth-links {
-  border-top: 1px solid rgba(12, 28, 48, 0.1);
-  padding-top: 0.78rem;
-}
-
-.auth-links a {
-  padding: 0.35rem 0.5rem;
-  border-radius: var(--radius-xs);
-  background: rgba(255, 255, 255, 0.38);
-}
-
-.auth-links a:hover {
-  text-decoration: none;
-  background: rgba(255, 255, 255, 0.72);
+@media (max-width: 520px) {
+  .auth-links {
+    grid-template-columns: 1fr;
+  }
 }
 
 .form-grid-two-col {

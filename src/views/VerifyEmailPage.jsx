@@ -109,8 +109,10 @@ export function VerifyEmailPage() {
         </form>
 
         {error ? <p className="error-text">{error}</p> : null}
-        <div className="auth-links">
-          <Link to="/login">Back to login</Link>
+        <div className="auth-links auth-links-verify">
+          <Link className="ghost-btn auth-link-pill" to="/login">
+            Back to login
+          </Link>
         </div>
       </section>
     </div>

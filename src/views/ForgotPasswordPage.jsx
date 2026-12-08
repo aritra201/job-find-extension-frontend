@@ -37,6 +37,7 @@ export function ForgotPasswordPage() {
         </div>
         <p className="eyebrow">Password Recovery</p>
         <h1>Request a reset link</h1>
+        <p className="muted">Enter your account email and we’ll send you a link to set a new password.</p>
         <form
           className="form-grid"
           onSubmit={handleSubmit}
@@ -44,6 +45,7 @@ export function ForgotPasswordPage() {
           <label>
             Email
             <input
+              autoComplete="email"
               className="input"
               onChange={(event) => setEmail(event.target.value)}
               required
@@ -51,19 +53,27 @@ export function ForgotPasswordPage() {
               value={email}
             />
           </label>
-          {message ? <p className="success-text">{message}</p> : null}
-          {error ? <p className="error-text">{error}</p> : null}
-          <button
-            className="primary-btn"
-            disabled={loading}
-            type="submit"
-          >
-            {loading ? "Sending..." : "Send reset request"}
+          {message ? (
+            <p className="auth-inline-alert auth-inline-alert--success" role="status">
+              {message}
+            </p>
+          ) : null}
+          {error ? (
+            <p className="auth-inline-alert auth-inline-alert--error" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <button className="primary-btn" disabled={loading} type="submit">
+            {loading ? "Sending..." : message ? "Send again" : "Send reset request"}
           </button>
         </form>
-        <div className="auth-links">
-          <Link to="/reset-password">Already have reset token?</Link>
-          <Link to="/login">Back to login</Link>
+        <div className="auth-links auth-links-verify">
+          <Link className="ghost-btn auth-link-pill" to="/reset-password">
+            Already have reset token?
+          </Link>
+          <Link className="ghost-btn auth-link-pill" to="/login">
+            Back to login
+          </Link>
         </div>
       </section>
     </div>

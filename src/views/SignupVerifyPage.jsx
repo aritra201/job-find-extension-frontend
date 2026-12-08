@@ -79,9 +79,11 @@ export function SignupVerifyPage() {
           <p className="eyebrow">HireReach</p>
           <h1>Start signup first</h1>
           <p className="muted">We need your email and password from the signup step.</p>
-          <Link className="primary-btn" to="/signup" style={{ display: "inline-block", marginTop: 12 }}>
-            Back to signup
-          </Link>
+          <div className="auth-links auth-links-verify">
+            <Link className="ghost-btn auth-link-pill" to="/signup">
+              Back to signup
+            </Link>
+          </div>
         </section>
       </div>
     );
@@ -213,11 +215,18 @@ export function SignupVerifyPage() {
         ) : null}
         {error ? <p className="error-text">{error}</p> : null}
 
-        <div className="auth-links" style={{ marginTop: 16 }}>
-          <button className="ghost-btn" disabled={resendLoading || loading} onClick={handleResend} type="button">
+        <div className="auth-links auth-links-verify">
+          <button
+            className="ghost-btn auth-link-pill"
+            disabled={resendLoading || loading}
+            onClick={handleResend}
+            type="button"
+          >
             {resendLoading ? "Sending..." : "Resend code"}
           </button>
-          <Link to="/signup">Change email</Link>
+          <Link className="ghost-btn auth-link-pill" to="/signup">
+            Change email
+          </Link>
         </div>
       </section>
     </div>
