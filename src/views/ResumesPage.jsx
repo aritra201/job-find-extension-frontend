@@ -7,6 +7,7 @@ import { AiKeyInvalidModal, AiKeySetupModal } from "../ui/AiKeyModals";
 import { ResumeExtractChoice } from "../ui/ResumeExtractChoice";
 import { StatusPill } from "../ui/StatusPill";
 import { bytesToSize } from "../utils/format";
+import { resumeParseUserMessage } from "../utils/resumeParseUserMessage";
 
 const STATUS_POLL_MS = 2800;
 
@@ -287,9 +288,12 @@ export function ResumesPage() {
               "Not available"
             )}
           </p>
-          <p>
-            <strong>Error message:</strong> {selectedResume.error_message || "None"}
-          </p>
+          {selectedResume.status === "failed" && selectedResume.error_message ? (
+            <p className="error-text">
+              <strong>What went wrong:</strong>{" "}
+              {resumeParseUserMessage(selectedResume.error_message)}
+            </p>
+          ) : null}
           <details>
             <summary>Parsed data JSON</summary>
             <pre className="code-block">{JSON.stringify(selectedResume.parsed_data, null, 2)}</pre>

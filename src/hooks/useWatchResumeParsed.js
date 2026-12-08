@@ -8,10 +8,12 @@ const POLL_MS = 2800;
  */
 export function useWatchResumeParsed(resumeId) {
   const [status, setStatus] = useState(null);
+  const [errorMessage, setErrorMessage] = useState(null);
 
   useEffect(() => {
     if (!resumeId) {
       setStatus(null);
+      setErrorMessage(null);
       return undefined;
     }
     let cancelled = false;
@@ -24,16 +26,22 @@ export function useWatchResumeParsed(resumeId) {
         if (cancelled) return;
         if (st === "parsed") {
           setStatus("parsed");
+          setErrorMessage(null);
           return;
         }
         if (st === "failed") {
           setStatus("failed");
+          setErrorMessage(res.data?.error_message ?? null);
           return;
         }
         setStatus("processing");
+        setErrorMessage(null);
         timer = window.setTimeout(tick, POLL_MS);
       } catch {
-        if (!cancelled) setStatus("failed");
+        if (!cancelled) {
+          setStatus("failed");
+          setErrorMessage(null);
+        }
       }
     }
 
@@ -44,5 +52,5 @@ export function useWatchResumeParsed(resumeId) {
     };
   }, [resumeId]);
 
-  return status;
+  return { status, errorMessage };
 }

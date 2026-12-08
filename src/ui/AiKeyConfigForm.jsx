@@ -4,6 +4,7 @@ import { createUserAiConfig } from "../api/userAiConfigApi";
 import {
   AI_PROVIDER,
   AI_PROVIDER_OPTIONS,
+  DEFAULT_AI_KEY_NAME,
   DEFAULT_GEMINI_MODEL,
   DEFAULT_OPENAI_MODEL,
   modelsForProvider,
@@ -16,9 +17,9 @@ export function AiKeyConfigForm({
   showIntroNote = true,
 }) {
   const [saving, setSaving] = useState(false);
-  const [provider, setProvider] = useState(AI_PROVIDER.OPENAI);
-  const [model, setModel] = useState(DEFAULT_OPENAI_MODEL);
-  const [keyName, setKeyName] = useState("");
+  const [provider, setProvider] = useState(AI_PROVIDER.GEMINI);
+  const [model, setModel] = useState(DEFAULT_GEMINI_MODEL);
+  const [keyName, setKeyName] = useState(DEFAULT_AI_KEY_NAME);
   const [apiKey, setApiKey] = useState("");
 
   function onProviderChange(nextProvider) {
@@ -52,7 +53,7 @@ export function AiKeyConfigForm({
         api_key: trimmedKey,
       });
       toast.success("API key added and set as active");
-      setKeyName("");
+      setKeyName(DEFAULT_AI_KEY_NAME);
       setApiKey("");
       onSaved?.();
     } catch (err) {
@@ -110,12 +111,37 @@ export function AiKeyConfigForm({
           ))}
         </select>
       </label>
+      {Number(provider) === AI_PROVIDER.GEMINI ? (
+        <div className="ai-key-gemini-help" role="note">
+          <p className="ai-key-config-form-note">
+            <strong>How to get a free Gemini API key</strong>
+          </p>
+          <ol className="ai-key-gemini-help-steps">
+            <li>
+              Open{" "}
+              <a href="https://aistudio.google.com/api-keys" rel="noopener noreferrer" target="_blank">
+                Google AI Studio → API keys
+              </a>
+              .
+            </li>
+            <li>Sign in with your Google account.</li>
+            <li>
+              Click <strong>Create API key</strong> (you can use the free tier).
+            </li>
+            <li>Copy the key and paste it in the field below.</li>
+          </ol>
+        </div>
+      ) : null}
       <label>
         API key
         <input
           className="input"
           onChange={(e) => setApiKey(e.target.value)}
-          placeholder="Paste your provider API key"
+          placeholder={
+            Number(provider) === AI_PROVIDER.GEMINI
+              ? "Paste your Gemini API key"
+              : "Paste your provider API key"
+          }
           required
           type="password"
           value={apiKey}

@@ -1,12 +1,12 @@
-/** Matches backend `RESUME_PARSE_AI_PROVIDER`. */
+/** Matches backend `RESUME_PARSE_AI_PROVIDER` (OpenAI=1, Gemini=2). */
 export const AI_PROVIDER = {
   OPENAI: 1,
   GEMINI: 2,
 };
 
 export const AI_PROVIDER_OPTIONS = [
-  { value: AI_PROVIDER.OPENAI, label: "OpenAI" },
   { value: AI_PROVIDER.GEMINI, label: "Google Gemini" },
+  { value: AI_PROVIDER.OPENAI, label: "OpenAI" },
 ];
 
 export const OPENAI_MODELS = [
@@ -18,17 +18,19 @@ export const OPENAI_MODELS = [
   "o3-mini",
 ];
 
+/** API model ids (kebab-case) — sent as `api_model` to the backend. */
 export const GEMINI_MODELS = [
-  "gemini-3.1-flash-lite",
+  "gemini-3.8-flash",
+  "gemini-3.8-live",
+  "gemini-3.6-flash",
   "gemini-3.5-flash-lite",
-  "gemini-2.5-flash",
-  "gemini-2.0-flash-lite",
-  "gemini-1.5-flash",
-  "gemini-1.5-pro",
+  "gemini-3.1-flash-lite",
+  "gemini-2.5-flash-lite",
 ];
 
 export const DEFAULT_OPENAI_MODEL = "gpt-4o-mini";
-export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+export const DEFAULT_AI_KEY_NAME = "My Api Key";
 
 export const AI_KEY_ERROR_CODES = {
   NOT_CONFIGURED: "AI_KEY_NOT_CONFIGURED",
@@ -40,6 +42,16 @@ export function modelsForProvider(provider) {
     return GEMINI_MODELS;
   }
   return OPENAI_MODELS;
+}
+
+/** Keeps the user's current model visible when editing a legacy selection. */
+export function modelsForProviderIncluding(provider, currentModel) {
+  const list = [...modelsForProvider(provider)];
+  const current = typeof currentModel === "string" ? currentModel.trim() : "";
+  if (current && !list.includes(current)) {
+    list.unshift(current);
+  }
+  return list;
 }
 
 export function defaultModelForProvider(provider) {

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { toast } from "react-toastify";
 import { useWatchResumeParsed } from "../hooks/useWatchResumeParsed";
 import { ApplyProfileResumeSyncModal } from "../ui/ApplyProfileResumeSyncModal";
+import { resumeParseUserMessage } from "../utils/resumeParseUserMessage";
 
 const ResumeParseSyncContext = createContext({
   /** @type {(resumeId: number) => void} */
@@ -15,7 +16,7 @@ export function useResumeParseSync() {
 export function ResumeParseSyncProvider({ children }) {
   const [watchId, setWatchId] = useState(null);
   const [offerOpen, setOfferOpen] = useState(false);
-  const parseStatus = useWatchResumeParsed(watchId);
+  const { status: parseStatus, errorMessage: parseErrorMessage } = useWatchResumeParsed(watchId);
 
   const watchResumeParse = useCallback((resumeId) => {
     if (!resumeId) return;
@@ -30,10 +31,10 @@ export function ResumeParseSyncProvider({ children }) {
 
   useEffect(() => {
     if (!watchId || parseStatus !== "failed") return;
-    toast.error("Resume extraction failed. Fix API keys or retry from Resumes.");
+    toast.error(resumeParseUserMessage(parseErrorMessage), { autoClose: 12000 });
     setWatchId(null);
     setOfferOpen(false);
-  }, [watchId, parseStatus]);
+  }, [watchId, parseStatus, parseErrorMessage]);
 
   function closeAll() {
     setOfferOpen(false);

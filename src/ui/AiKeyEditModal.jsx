@@ -4,18 +4,20 @@ import { updateUserAiConfig } from "../api/userAiConfigApi";
 import {
   AI_PROVIDER,
   AI_PROVIDER_OPTIONS,
+  DEFAULT_AI_KEY_NAME,
   DEFAULT_GEMINI_MODEL,
   DEFAULT_OPENAI_MODEL,
   modelsForProvider,
+  modelsForProviderIncluding,
   providerLabel,
 } from "../constants/aiModels";
 import { ModalLayer } from "./ModalLayer";
 
 export function AiKeyEditModal({ row, onClose, onSaved }) {
   const [saving, setSaving] = useState(false);
-  const [provider, setProvider] = useState(AI_PROVIDER.OPENAI);
-  const [model, setModel] = useState(DEFAULT_OPENAI_MODEL);
-  const [keyName, setKeyName] = useState("");
+  const [provider, setProvider] = useState(AI_PROVIDER.GEMINI);
+  const [model, setModel] = useState(DEFAULT_GEMINI_MODEL);
+  const [keyName, setKeyName] = useState(DEFAULT_AI_KEY_NAME);
   const [apiKey, setApiKey] = useState("");
 
   useEffect(() => {
@@ -26,7 +28,7 @@ export function AiKeyEditModal({ row, onClose, onSaved }) {
       row.api_model ||
         (p === AI_PROVIDER.GEMINI ? DEFAULT_GEMINI_MODEL : DEFAULT_OPENAI_MODEL),
     );
-    setKeyName(row.key_name || "");
+    setKeyName(row.key_name?.trim() || DEFAULT_AI_KEY_NAME);
     setApiKey("");
   }, [row]);
 
@@ -116,7 +118,7 @@ export function AiKeyEditModal({ row, onClose, onSaved }) {
           <label>
             Model
             <select className="input" onChange={(e) => setModel(e.target.value)} value={model}>
-              {modelsForProvider(provider).map((name) => (
+              {modelsForProviderIncluding(provider, model).map((name) => (
                 <option key={name} value={name}>
                   {name}
                 </option>

@@ -1370,6 +1370,34 @@ body {
   line-height: 1.45;
 }
 
+.ai-key-gemini-help {
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(25, 168, 155, 0.28);
+  background: rgba(35, 208, 173, 0.06);
+}
+
+.ai-key-gemini-help .ai-key-config-form-note {
+  margin-bottom: 0.35rem;
+}
+
+.ai-key-gemini-help-steps {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-700, #444);
+}
+
+.ai-key-gemini-help-steps a {
+  color: var(--accent-600, #1565c0);
+  font-weight: 500;
+}
+
+.ai-key-gemini-help-steps a:hover {
+  text-decoration: underline;
+}
+
 .ai-key-config-page .section-head p {
   max-width: 62ch;
 }
