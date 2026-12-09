@@ -373,6 +373,47 @@
   color: #ffb0b0;
 }
 
+/* Resumes list — mobile stacked rows + status pills in dark mode */
+[data-theme="dark"] .resumes-table tbody td::before {
+  color: var(--ink-700);
+}
+
+[data-theme="dark"] .resumes-table tbody td {
+  color: var(--ink-900);
+}
+
+[data-theme="dark"] .resumes-table tbody tr .status-parsed,
+[data-theme="dark"] .resumes-table tbody tr .status-analyzed,
+[data-theme="dark"] .resumes-table tbody tr .status-completed {
+  background: rgba(33, 176, 164, 0.22);
+  border-color: rgba(33, 176, 164, 0.45);
+  color: #8ae8d4;
+}
+
+[data-theme="dark"] .resumes-table tbody tr .status-uploaded,
+[data-theme="dark"] .resumes-table tbody tr .status-processing,
+[data-theme="dark"] .resumes-table tbody tr .status-queued {
+  background: rgba(255, 200, 100, 0.15);
+  border-color: rgba(255, 200, 100, 0.35);
+  color: #ffd98a;
+}
+
+[data-theme="dark"] .resumes-table tbody tr .status-failed {
+  background: rgba(255, 120, 120, 0.18);
+  border-color: rgba(255, 120, 120, 0.35);
+  color: #ffb0b0;
+}
+
+[data-theme="dark"] .resumes-page .resumes-detail-card p,
+[data-theme="dark"] .resumes-page .resumes-list-card p {
+  color: var(--ink-800);
+}
+
+[data-theme="dark"] .resumes-page .resumes-detail-card strong,
+[data-theme="dark"] .resumes-page .resumes-list-card h3 {
+  color: var(--ink-950);
+}
+
 [data-theme="dark"] .ai-key-active-banner strong,
 [data-theme="dark"] .ai-key-entry-name,
 [data-theme="dark"] .ai-key-entry-provider {

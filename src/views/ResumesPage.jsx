@@ -209,7 +209,7 @@ export function ResumesPage() {
             <table className="table resumes-table">
               <thead>
                 <tr>
-                  <th>ID</th>
+                  {/* <th>ID</th> */}
                   <th>Name</th>
                   <th>Status</th>
                   <th>Size</th>
@@ -219,7 +219,7 @@ export function ResumesPage() {
               <tbody>
                 {resumes.map((resume) => (
                   <tr key={resume.id}>
-                    <td data-label="ID">{resume.id}</td>
+                    {/* <td data-label="ID">{resume.id}</td> */}
                     <td className="resumes-col-name" data-label="Name">
                       {resume.file_name}
                     </td>
