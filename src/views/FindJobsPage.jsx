@@ -610,20 +610,22 @@ export function FindJobsPage() {
           {!runsLoading && !runs.length ? (
             <p className="muted">No searches yet. Run your first search above.</p>
           ) : (
-            <ul className="find-jobs-runs-list">
-              {runs.map((run) => (
-                <li key={run.id} className="find-jobs-run-item">
-                  <div className="find-jobs-run-item-head">
-                    <strong className="find-jobs-run-name">{run.run_name || `Run #${run.id}`}</strong>
-                    <StatusPill value={run.status} />
-                  </div>
-                  <p className="muted find-jobs-run-meta">
-                    Saved {run.jobs_saved ?? 0} / found {run.jobs_found ?? 0}
-                    {run.duplicate_count ? ` · ${run.duplicate_count} duplicates` : ""}
-                  </p>
-                </li>
-              ))}
-            </ul>
+            <div className="find-jobs-runs-scroll">
+              <ul className="find-jobs-runs-list">
+                {runs.map((run) => (
+                  <li key={run.id} className="find-jobs-run-item">
+                    <div className="find-jobs-run-item-head">
+                      <strong className="find-jobs-run-name">{run.run_name || `Run #${run.id}`}</strong>
+                      <StatusPill value={run.status} />
+                    </div>
+                    <p className="muted find-jobs-run-meta">
+                      Saved {run.jobs_saved ?? 0} / found {run.jobs_found ?? 0}
+                      {run.duplicate_count ? ` · ${run.duplicate_count} duplicates` : ""}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </article>
       ) : null}

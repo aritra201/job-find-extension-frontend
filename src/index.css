@@ -3730,19 +3730,33 @@ summary {
   font-size: 0.88rem;
 }
 
+.find-jobs-runs-scroll {
+  --find-jobs-run-gap: 0.65rem;
+  --find-jobs-run-row-min: 4.85rem;
+  max-height: calc(var(--find-jobs-run-row-min) * 5 + var(--find-jobs-run-gap) * 4);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding-right: 0.15rem;
+  margin-right: -0.05rem;
+  border-radius: 0.55rem;
+}
+
 .find-jobs-runs-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.65rem;
+  gap: var(--find-jobs-run-gap, 0.65rem);
 }
 
 .find-jobs-run-item {
+  min-height: var(--find-jobs-run-row-min, 4.85rem);
   padding: 0.65rem 0.75rem;
   border-radius: 0.65rem;
   border: 1px solid var(--nested-surface-border);
   background: var(--nested-surface-bg);
+  box-sizing: border-box;
 }
 
 .find-jobs-run-item-head {
