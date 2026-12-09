@@ -178,10 +178,11 @@ export function JobDetailPage() {
         <p>
           <strong>Source platform:</strong> {formatJobSourceLabel(job.source_platform)}
         </p>
-        <p>
+        <p className="job-detail-source-row">
           <strong>Source URL:</strong>{" "}
           {job.source_url ? (
             <a
+              className="posting-link-btn"
               href={job.source_url}
               rel="noreferrer"
               target="_blank"

@@ -482,3 +482,17 @@
     color: var(--ink-900);
   }
 }
+
+[data-theme="dark"] .posting-link-btn {
+  color: var(--icon-btn-text);
+  background: linear-gradient(135deg, rgba(34, 184, 207, 0.18), rgba(33, 176, 164, 0.14));
+  border-color: rgba(90, 200, 230, 0.38);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="dark"] .posting-link-btn:hover,
+[data-theme="dark"] .posting-link-btn:focus-visible {
+  color: var(--icon-btn-hover-text);
+  background: linear-gradient(135deg, rgba(34, 184, 207, 0.28), rgba(33, 176, 164, 0.22));
+  border-color: rgba(90, 200, 230, 0.52);
+}

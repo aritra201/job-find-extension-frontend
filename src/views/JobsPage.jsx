@@ -402,7 +402,7 @@ export function JobsPage({ listMode = "all" }) {
                     <th>Company</th>
                     <th>Preview</th>
                     <th>Source</th>
-                    <th>Posting</th>
+                    <th className="jobs-th-posting">Posting</th>
                     <th>Match</th>
                     <th>Status</th>
                     {!isAppliedMode ? <th>Applied</th> : null}
@@ -431,7 +431,12 @@ export function JobsPage({ listMode = "all" }) {
                       <td>{formatJobSourceLabel(job.source_platform)}</td>
                       <td className="jobs-col-posting" data-label="Posting">
                         {job.source_url ? (
-                          <a href={job.source_url} rel="noreferrer" target="_blank">
+                          <a
+                            className="posting-link-btn"
+                            href={job.source_url}
+                            rel="noreferrer"
+                            target="_blank"
+                          >
                             Open posting
                           </a>
                         ) : (

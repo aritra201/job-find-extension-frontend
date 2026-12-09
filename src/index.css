@@ -2743,9 +2743,70 @@ summary {
   color: #0c6955;
 }
 
-.jobs-col-posting a {
-  font-weight: 600;
+.posting-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.05rem;
+  padding: 0.4rem 0.78rem;
+  border-radius: 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-family: var(--sans);
+  line-height: 1.25;
   white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  color: var(--text-btn-text);
+  background: linear-gradient(135deg, rgba(16, 143, 178, 0.22), rgba(13, 146, 130, 0.22));
+  border: 1px solid rgba(13, 115, 145, 0.32);
+  box-shadow: 0 2px 8px rgba(13, 115, 145, 0.12);
+  transition: background 150ms ease, border-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+}
+
+.posting-link-btn:hover,
+.posting-link-btn:focus-visible {
+  text-decoration: none;
+  color: var(--icon-btn-hover-text);
+  background: linear-gradient(135deg, rgba(16, 143, 178, 0.36), rgba(13, 146, 130, 0.34));
+  border-color: rgba(13, 115, 145, 0.45);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(13, 115, 145, 0.18);
+}
+
+.job-detail-source-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+}
+
+.table.table-jobs thead th {
+  vertical-align: middle;
+}
+
+.table.table-jobs .jobs-th-posting,
+.table.table-jobs .jobs-col-posting {
+  width: 1%;
+  min-width: 8.75rem;
+  text-align: center;
+  vertical-align: middle;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+.table.table-jobs .jobs-th-posting {
+  padding-top: 0.72rem;
+  padding-bottom: 0.72rem;
+}
+
+.table.table-jobs .jobs-col-posting {
+  text-align: center;
+}
+
+.jobs-col-posting .posting-link-btn {
+  max-width: 100%;
+  margin: 0 auto;
 }
 
 .jobs-col-match {
