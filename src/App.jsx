@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./state/useAuth";
 import { AppLayout } from "./ui/AppLayout.jsx";
+import { ScrollToTopButton } from "./ui/ScrollToTopButton.jsx";
 import { RouteGuard } from "./ui/RouteGuard.jsx";
 import { DashboardPage } from "./views/DashboardPage.jsx";
 import { ForgotPasswordPage } from "./views/ForgotPasswordPage.jsx";
@@ -42,6 +43,7 @@ function NotFoundPage() {
 
 function App() {
   return (
+    <>
     <Routes>
       <Route
         path="/"
@@ -148,6 +150,8 @@ function App() {
         element={<NotFoundPage />}
       />
     </Routes>
+    <ScrollToTopButton />
+    </>
   );
 }
 
