@@ -20,6 +20,7 @@
  * @property {string} email
  * @property {boolean} is_verified
  * @property {string} user_role
+ * @property {string | null} [created_at]
  */
 
 /**
