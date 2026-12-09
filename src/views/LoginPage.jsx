@@ -35,7 +35,7 @@ export function LoginPage() {
       <section className="auth-card auth-card-elevated">
         <div className="auth-brand-row">
           <img alt="HireReach logo" className="auth-brand-logo" src={HIREREACH_LOGO_URL} />
-          <p className="eyebrow">HireReach</p>
+          {/* <p className="eyebrow">HireReach</p> */}
         </div>
         <p className="eyebrow">HireReach Login</p>
         <h1>Step into strategic job search</h1>

@@ -177,7 +177,7 @@ export function SignupVerifyPage() {
       <section className="auth-card auth-card-elevated">
         <div className="auth-brand-row">
           <img alt="HireReach logo" className="auth-brand-logo" src={HIREREACH_LOGO_URL} />
-          <p className="eyebrow">HireReach</p>
+          {/* <p className="eyebrow">HireReach</p> */}
         </div>
         <p className="eyebrow">Verify email</p>
         <h1>Enter the 4-digit code</h1>

@@ -40,7 +40,7 @@ export function ForgotPasswordPage() {
             className="auth-brand-logo"
             src={HIREREACH_LOGO_URL}
           />
-          <p className="eyebrow">HireReach</p>
+          {/* <p className="eyebrow">HireReach</p> */}
         </div>
         <p className="eyebrow">Password Recovery</p>
         <h1>Request a reset link</h1>

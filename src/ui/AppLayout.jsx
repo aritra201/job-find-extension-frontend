@@ -69,7 +69,7 @@ export function AppLayout() {
               className="brand-logo"
               src={HIREREACH_LOGO_URL}
             />
-            <p className="eyebrow">HireReach</p>
+            {/* <p className="eyebrow">HireReach</p> */}
           </div>
           <h1 className="app-title">Find the right job. Reach the right person.</h1>
           <p className="topbar-subtitle">

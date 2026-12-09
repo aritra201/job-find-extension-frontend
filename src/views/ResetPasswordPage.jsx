@@ -51,7 +51,7 @@ export function ResetPasswordPage() {
       <section className="auth-card auth-card-elevated">
         <div className="auth-brand-row">
           <img alt="HireReach logo" className="auth-brand-logo" src={HIREREACH_LOGO_URL} />
-          <p className="eyebrow">HireReach</p>
+          {/* <p className="eyebrow">HireReach</p> */}
         </div>
         <p className="eyebrow">Reset password</p>
         <h1>Set a new password</h1>

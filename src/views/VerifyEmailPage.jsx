@@ -56,7 +56,7 @@ export function VerifyEmailPage() {
             className="auth-brand-logo"
             src={HIREREACH_LOGO_URL}
           />
-          <p className="eyebrow">HireReach</p>
+          {/* <p className="eyebrow">HireReach</p> */}
         </div>
         <p className="eyebrow">Email Verification</p>
         <h1>Activate your account</h1>
