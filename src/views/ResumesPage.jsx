@@ -168,7 +168,7 @@ export function ResumesPage() {
       <article className="card resumes-list-card">
         <form className="resumes-upload-panel" onSubmit={handleUpload}>
           <header className="resumes-upload-panel-head">
-            <h3 className="resumes-upload-title">Add a resume</h3>
+            <h3 className="resumes-upload-title">Add a Resume</h3>
             <p className="field-help-text">PDF, DOC, or DOCX</p>
           </header>
           <div className="resumes-upload-row">
