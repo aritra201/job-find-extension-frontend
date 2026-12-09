@@ -125,6 +125,12 @@ label {
   border-color: var(--control-focus-border);
 }
 
+.input:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+  background-color: var(--control-bg);
+}
+
 .file-input-wrap {
   position: relative;
   display: flex;

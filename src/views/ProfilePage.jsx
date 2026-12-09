@@ -22,6 +22,7 @@ export function ProfilePage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const hasCountryCode = Boolean(String(form.country_code || "").trim());
   const phoneMaxLength = getPhoneNumberMaxLength(form.country_code);
 
   const hasPassword = Boolean(user?.has_password);
@@ -47,11 +48,14 @@ export function ProfilePage() {
     setForm((prev) => ({
       ...prev,
       country_code: value,
-      phone_number: sanitizePhoneNumber(prev.phone_number, value),
+      phone_number: value ? sanitizePhoneNumber(prev.phone_number, value) : "",
     }));
   }
 
   function updatePhoneNumber(value) {
+    if (!String(form.country_code || "").trim()) {
+      return;
+    }
     updateField("phone_number", sanitizePhoneNumber(value, form.country_code));
   }
 
@@ -116,10 +120,17 @@ export function ProfilePage() {
           Phone number
           <input
             className="input"
+            disabled={!hasCountryCode}
             inputMode="numeric"
             maxLength={phoneMaxLength}
             onChange={(event) => updatePhoneNumber(event.target.value)}
-            placeholder={form.country_code === "+91" ? "Enter 10 digit phone number" : "Enter phone number"}
+            placeholder={
+              hasCountryCode
+                ? form.country_code === "+91"
+                  ? "Enter 10 digit phone number"
+                  : "Enter phone number"
+                : "Select a country code first"
+            }
             value={form.phone_number}
           />
           <span className="field-help-text">{getPhoneNumberHelperText(form.country_code)}</span>
