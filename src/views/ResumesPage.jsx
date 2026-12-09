@@ -23,7 +23,6 @@ export function ResumesPage() {
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [file, setFile] = useState(null);
-  const [fileName, setFileName] = useState("");
   const [uploadFieldKey, setUploadFieldKey] = useState(0);
   const [error, setError] = useState("");
   const [confirmTarget, setConfirmTarget] = useState(null);
@@ -88,10 +87,9 @@ export function ResumesPage() {
     setUploading(true);
     setError("");
     try {
-      const response = await uploadResume({ file, fileName });
+      const response = await uploadResume({ file });
       toast.success(response.message || "Resume uploaded");
       setFile(null);
-      setFileName("");
       setUploadFieldKey((key) => key + 1);
       setPostUploadResume(response.data || null);
       await loadResumes();
@@ -167,41 +165,36 @@ export function ResumesPage() {
         </p>
       </header>
 
-      <form
-        className="card form-grid form-grid-two-col resumes-upload-form"
-        onSubmit={handleUpload}
-      >
-        <label>
-          Resume file (.pdf, .doc, .docx)
-          <FileInput
-            key={uploadFieldKey}
-            onFileChange={(selectedFile) => {
-              setFile(selectedFile);
-              setFileName(selectedFile?.name || "");
-            }}
-            required
-          />
-        </label>
-        <label>
-          Display file name (optional)
-          <input
-            className="input"
-            onChange={(event) => setFileName(event.target.value)}
-            value={fileName}
-          />
-        </label>
-        {error ? <p className="error-text">{error}</p> : null}
-        <button
-          className="primary-btn"
-          disabled={uploading}
-          type="submit"
-        >
-          {uploading ? "Uploading..." : "Upload resume"}
-        </button>
-      </form>
-
       <article className="card resumes-list-card">
-        <h3>Resume</h3>
+        <form className="resumes-upload-panel" onSubmit={handleUpload}>
+          <header className="resumes-upload-panel-head">
+            <h3 className="resumes-upload-title">Add a resume</h3>
+            <p className="field-help-text">PDF, DOC, or DOCX</p>
+          </header>
+          <div className="resumes-upload-row">
+            <label className="resumes-upload-file-label">
+              <span className="visually-hidden">Resume file</span>
+              <FileInput
+                key={uploadFieldKey}
+                chooseLabel="Browse"
+                onFileChange={(selectedFile) => setFile(selectedFile)}
+                required
+              />
+            </label>
+            <button
+              className="primary-btn resumes-upload-submit"
+              disabled={uploading}
+              type="submit"
+            >
+              {uploading ? "Uploading…" : "Upload"}
+            </button>
+          </div>
+          {error ? <p className="error-text resumes-upload-error">{error}</p> : null}
+        </form>
+
+        <div aria-hidden="true" className="resumes-upload-divider" />
+
+        <h3 className="resumes-list-title">Uploaded files</h3>
         {loading ? <p>Loading resumes...</p> : null}
         {!loading && resumes.length === 0 ? <p>No resumes uploaded yet.</p> : null}
         {!loading && resumes.length > 0 ? (

@@ -16,7 +16,6 @@ export function ResumeUploadPromptModal({ user }) {
   const [open, setOpen] = useState(false);
   const [checking, setChecking] = useState(true);
   const [file, setFile] = useState(null);
-  const [fileName, setFileName] = useState("");
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [uploadedResume, setUploadedResume] = useState(null);
@@ -81,10 +80,9 @@ export function ResumeUploadPromptModal({ user }) {
     setUploading(true);
     setError("");
     try {
-      const response = await uploadResume({ file, fileName });
+      const response = await uploadResume({ file });
       toast.success(response.message || "Resume uploaded");
       setFile(null);
-      setFileName("");
       setUploadedResume(response.data || null);
     } catch (err) {
       const message = err.message || "Upload failed";
@@ -141,20 +139,7 @@ export function ResumeUploadPromptModal({ user }) {
             <form className="form-grid" onSubmit={handleSubmit}>
               <label>
                 Resume file (.pdf, .doc, .docx)
-                <FileInput
-                  onFileChange={(selectedFile) => {
-                    setFile(selectedFile);
-                    setFileName(selectedFile?.name || "");
-                  }}
-                />
-              </label>
-              <label>
-                Display file name (optional)
-                <input
-                  className="input"
-                  onChange={(event) => setFileName(event.target.value)}
-                  value={fileName}
-                />
+                <FileInput onFileChange={(selectedFile) => setFile(selectedFile)} />
               </label>
               {error ? <p className="error-text">{error}</p> : null}
               <div className="modal-actions resume-upload-modal-actions">

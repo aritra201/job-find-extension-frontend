@@ -9,7 +9,6 @@ import { ResumeExtractChoice } from "./ResumeExtractChoice";
 export function FindJobsResumeGateModal({ open, onUploaded }) {
   const navigate = useNavigate();
   const [file, setFile] = useState(null);
-  const [fileName, setFileName] = useState("");
   const [uploading, setUploading] = useState(false);
   const [uploadedResume, setUploadedResume] = useState(null);
 
@@ -23,9 +22,9 @@ export function FindJobsResumeGateModal({ open, onUploaded }) {
     }
     setUploading(true);
     try {
-      const response = await uploadResume({ file, fileName });
+      const response = await uploadResume({ file });
       toast.success(response.message || "Resume uploaded");
-      setUploadedResume(response.data || { file_name: fileName || file.name });
+      setUploadedResume(response.data || { file_name: file.name });
       setFile(null);
     } catch (err) {
       toast.error(err.message || "Upload failed");
@@ -68,16 +67,7 @@ export function FindJobsResumeGateModal({ open, onUploaded }) {
             <form className="form-grid" onSubmit={handleSubmit}>
               <label>
                 Resume file (.pdf, .doc, .docx)
-                <FileInput
-                  onFileChange={(selected) => {
-                    setFile(selected);
-                    setFileName(selected?.name || "");
-                  }}
-                />
-              </label>
-              <label>
-                Display file name (optional)
-                <input className="input" onChange={(e) => setFileName(e.target.value)} value={fileName} />
+                <FileInput onFileChange={(selected) => setFile(selected)} />
               </label>
               <div className="modal-actions resume-upload-modal-actions">
                 <Link className="ghost-btn" to="/app/resumes">
