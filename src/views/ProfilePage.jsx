@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { changePassword, updateProfile } from "../api/authApi";
+import { updateProfile } from "../api/authApi";
 import { useCountryCodes } from "../hooks/useCountryCodes";
 import { useAuth } from "../state/useAuth";
+import { ProfilePasswordModal } from "../ui/ProfilePasswordModal";
 import {
   getPhoneNumberHelperText,
   getPhoneNumberMaxLength,
   sanitizePhoneNumber,
 } from "../utils/phoneValidation";
-import { PasswordField } from "../ui/PasswordField";
 
 export function ProfilePage() {
   const { countryCodes, loading: countryCodeLoading, error: countryCodeError } = useCountryCodes();
@@ -21,15 +21,10 @@ export function ProfilePage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const phoneMaxLength = getPhoneNumberMaxLength(form.country_code);
 
   const hasPassword = Boolean(user?.has_password);
-  const [pwOld, setPwOld] = useState("");
-  const [pwNew, setPwNew] = useState("");
-  const [pwConfirm, setPwConfirm] = useState("");
-  const [pwLoading, setPwLoading] = useState(false);
-  const [pwMessage, setPwMessage] = useState("");
-  const [pwError, setPwError] = useState("");
 
   const countryOptions = [...countryCodes];
   if (
@@ -78,32 +73,6 @@ export function ProfilePage() {
       setError(err.message || "Profile update failed");
     } finally {
       setLoading(false);
-    }
-  }
-
-  async function handlePasswordSubmit(event) {
-    event.preventDefault();
-    setPwLoading(true);
-    setPwError("");
-    setPwMessage("");
-    try {
-      const payload = {
-        new_password: pwNew,
-        confirm_password: pwConfirm,
-      };
-      if (hasPassword) {
-        payload.old_password = pwOld;
-      }
-      await changePassword(payload);
-      await reloadUser();
-      setPwMessage(hasPassword ? "Password updated" : "Password created — you can also log in with email and password");
-      setPwOld("");
-      setPwNew("");
-      setPwConfirm("");
-    } catch (err) {
-      setPwError(err.message || "Could not update password");
-    } finally {
-      setPwLoading(false);
     }
   }
 
@@ -160,55 +129,32 @@ export function ProfilePage() {
         <button className="primary-btn" disabled={loading} type="submit">
           {loading ? "Saving..." : "Save profile"}
         </button>
+
+        <div className="profile-password-row">
+          <div className="profile-password-row-copy">
+            <strong className="profile-password-row-title">Password</strong>
+            <p className="muted profile-password-row-hint">
+              {hasPassword
+                ? "Update your sign-in password."
+                : "Add a password for email login (optional if you use Google)."}
+            </p>
+          </div>
+          <button
+            className="ghost-btn profile-password-open-btn"
+            onClick={() => setPasswordModalOpen(true)}
+            type="button"
+          >
+            {hasPassword ? "Change password" : "Set password"}
+          </button>
+        </div>
       </form>
 
-      <section className="card form-grid" style={{ marginTop: "1.5rem" }}>
-        <header>
-          <h3 style={{ margin: "0 0 8px" }}>Password</h3>
-          {!hasPassword ? (
-            <p className="muted" style={{ margin: 0 }}>
-              You signed in with Google. Set a password here to use email login and password reset, or use{" "}
-              <strong>Forgot password</strong> from the login screen or here to set a New Password.
-            </p>
-          ) : (
-            <p className="muted" style={{ margin: 0 }}>
-              Change your account password.
-            </p>
-          )}
-        </header>
-        <form className="form-grid" onSubmit={handlePasswordSubmit}>
-          {hasPassword ? (
-            <PasswordField
-              autoComplete="current-password"
-              label="Current password"
-              onChange={setPwOld}
-              required
-              value={pwOld}
-            />
-          ) : null}
-          <PasswordField
-            autoComplete="new-password"
-            label={hasPassword ? "New password" : "New password"}
-            minLength={6}
-            onChange={setPwNew}
-            required
-            value={pwNew}
-          />
-          <PasswordField
-            autoComplete="new-password"
-            label="Confirm password"
-            minLength={6}
-            onChange={setPwConfirm}
-            required
-            value={pwConfirm}
-          />
-          {pwError ? <p className="error-text">{pwError}</p> : null}
-          {pwMessage ? <p className="success-text">{pwMessage}</p> : null}
-          <button className="primary-btn" disabled={pwLoading} type="submit">
-            {pwLoading ? "Saving..." : hasPassword ? "Update password" : "Set password"}
-          </button>
-        </form>
-      </section>
+      <ProfilePasswordModal
+        hasPassword={hasPassword}
+        onClose={() => setPasswordModalOpen(false)}
+        onUpdated={reloadUser}
+        open={passwordModalOpen}
+      />
     </section>
   );
 }
