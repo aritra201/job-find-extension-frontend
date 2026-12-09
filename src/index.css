@@ -104,6 +104,7 @@ label {
   gap: 0.35rem;
   font-size: 0.92rem;
   color: var(--ink-700);
+  min-width: 0;
 }
 
 .password-field-label {
@@ -2349,7 +2350,8 @@ body {
   grid-column: 1 / -1;
 }
 
-label {
+.form-grid-two-col label,
+.card.form-grid label {
   font-weight: 600;
 }
 
@@ -2365,8 +2367,28 @@ label {
 .input,
 select.input,
 textarea.input {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 42px;
   transition: border-color 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+
+select.input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.35rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%237f98b0' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 12px 8px;
+}
+
+[data-theme="dark"] select.input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23a5bbd2' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 .input:hover {
