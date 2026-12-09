@@ -283,11 +283,11 @@ export function ResumesPage() {
           <p>
             <strong>Type:</strong> {selectedResume.file_type || "Unknown"}
           </p>
-          <p className="resumes-detail-url-row">
-            <strong>URL:</strong>{" "}
+          <div className="resumes-detail-file-row">
+            <strong>File</strong>
             {selectedResume.file_url ? (
               <a
-                className="resumes-file-link"
+                className="posting-link-btn resumes-open-file-btn"
                 href={selectedResume.file_url}
                 rel="noreferrer"
                 target="_blank"
@@ -295,9 +295,9 @@ export function ResumesPage() {
                 Open file
               </a>
             ) : (
-              "Not available"
+              <span className="muted">Not available</span>
             )}
-          </p>
+          </div>
           {selectedResume.status === "failed" && selectedResume.error_message ? (
             <p className="error-text">
               <strong>What went wrong:</strong>{" "}
