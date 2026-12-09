@@ -2781,7 +2781,8 @@ summary {
   gap: 0.45rem 0.65rem;
 }
 
-.table.table-jobs thead th {
+.table.table-jobs thead th,
+.table.table-jobs tbody td {
   vertical-align: middle;
 }
 
@@ -2790,23 +2791,22 @@ summary {
   width: 1%;
   min-width: 8.75rem;
   text-align: center;
-  vertical-align: middle;
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
-}
-
-.table.table-jobs .jobs-th-posting {
-  padding-top: 0.72rem;
-  padding-bottom: 0.72rem;
-}
-
-.table.table-jobs .jobs-col-posting {
-  text-align: center;
+  padding: 0.62rem 0.5rem;
 }
 
 .jobs-col-posting .posting-link-btn {
   max-width: 100%;
-  margin: 0 auto;
+  vertical-align: middle;
+}
+
+.table.table-jobs .jobs-col-posting .posting-link-btn {
+  position: relative;
+  top: 2px;
+}
+
+.table.table-jobs .jobs-col-posting .posting-link-btn:hover,
+.table.table-jobs .jobs-col-posting .posting-link-btn:focus-visible {
+  transform: translateY(1px);
 }
 
 .jobs-col-match {
