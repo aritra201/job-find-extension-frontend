@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getJobById, updateJobApplication } from "../api/jobsApi";
+import { getJobById, retryJobStructure, updateJobApplication } from "../api/jobsApi";
 import { JobAnalysisPanel } from "../ui/JobAnalysisPanel";
 import { OutreachPanel } from "../ui/OutreachPanel";
 import { OrganizedJobDescription } from "../ui/OrganizedJobDescription";
@@ -8,6 +8,12 @@ import { StatusPill } from "../ui/StatusPill";
 import { formatDateTimeIST, formatJobSourceLabel } from "../utils/format";
 
 const JOB_STATUS_POLL_MS = 2800;
+
+function canStructureJob(job) {
+  if (!job) return false;
+  if (job.parsed_job || job.status === "processing") return false;
+  return job.status === "failed" || job.status === "captured";
+}
 
 function formatValue(value) {
   if (value === null || value === undefined || value === "") return "N/A";
@@ -22,6 +28,7 @@ export function JobDetailPage() {
   const [analysisStatus, setAnalysisStatus] = useState("");
   const [applyBusy, setApplyBusy] = useState(false);
   const [applyMessage, setApplyMessage] = useState("");
+  const [structureBusy, setStructureBusy] = useState(false);
 
   const reloadJob = useCallback(async () => {
     if (!id) return;
@@ -75,6 +82,21 @@ export function JobDetailPage() {
         </Link>
       </section>
     );
+  }
+
+  async function handleStructureJob() {
+    if (!job?.id || structureBusy || !canStructureJob(job)) return;
+    setStructureBusy(true);
+    setError("");
+    try {
+      await retryJobStructure(job.id);
+      setJob((prev) => (prev ? { ...prev, status: "processing", error_message: null } : prev));
+      await reloadJob();
+    } catch (err) {
+      setError(err.message || "Could not queue job structuring");
+    } finally {
+      setStructureBusy(false);
+    }
   }
 
   async function handleApplicationToggle() {
@@ -184,12 +206,30 @@ export function JobDetailPage() {
           <strong>Applied at (IST):</strong> {formatValue(formatDateTimeIST(job.applied_date))}
         </p>
         <div>
-          <strong>Skills (from intake):</strong>
+          <strong>Skills:</strong>
           <p>{job.skills?.length ? job.skills.join(", ") : "None"}</p>
         </div>
       </article>
 
       <article className="card job-detail-description-card">
+        <div className="job-detail-description-head">
+          <h3 className="job-detail-description-title">Description</h3>
+          <div className="job-detail-description-actions">
+            {canStructureJob(job) ? (
+              <button
+                className="primary-btn jobs-table-structure-btn"
+                disabled={structureBusy}
+                onClick={handleStructureJob}
+                type="button"
+              >
+                {structureBusy ? "Queueing…" : "Structure job desc"}
+              </button>
+            ) : null}
+            {job.status === "processing" && !job.parsed_job ? (
+              <span className="muted job-detail-structuring-hint">Structuring in progress…</span>
+            ) : null}
+          </div>
+        </div>
         <OrganizedJobDescription job={job} />
       </article>
 

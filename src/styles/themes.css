@@ -432,3 +432,53 @@
   border-color: rgba(255, 255, 255, 0.16);
   color: var(--ink-700);
 }
+
+/* Mobile nav drawer — light mode needs an opaque panel (glass sidebar is too faint) */
+@media (max-width: 980px) {
+  [data-theme="light"] .sidebar.glass-side-panel {
+    background: var(--modal-solid-bg);
+    border-color: var(--modal-solid-border);
+    box-shadow: 10px 0 42px rgba(2, 11, 24, 0.22);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  [data-theme="light"] .sidebar.glass-side-panel::before {
+    display: none;
+  }
+
+  [data-theme="light"] .sidebar-mobile-header {
+    border-bottom-color: var(--separator);
+  }
+
+  [data-theme="light"] .sidebar .sidebar-user {
+    color: var(--ink-700);
+  }
+
+  [data-theme="light"] .sidebar .sidebar-user strong {
+    color: var(--ink-950);
+    font-weight: 700;
+  }
+
+  [data-theme="light"] .sidebar .nav-link {
+    color: var(--ink-800);
+    font-weight: 600;
+  }
+
+  [data-theme="light"] .sidebar .nav-link:hover {
+    color: var(--ink-950);
+    background: rgba(12, 28, 48, 0.07);
+  }
+
+  [data-theme="light"] .sidebar .nav-link-active {
+    color: #064f66;
+    border-color: rgba(23, 137, 167, 0.5);
+    background: linear-gradient(135deg, rgba(34, 184, 207, 0.26), rgba(33, 176, 164, 0.2));
+  }
+
+  [data-theme="light"] .mobile-menu-close {
+    background: var(--control-bg-solid);
+    border-color: var(--control-border);
+    color: var(--ink-900);
+  }
+}
