@@ -1,4 +1,5 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { HIREREACH_LOGO_URL } from "../constants/branding";
 import { useAuth } from "../state/useAuth";
 import { ResumeParseSyncProvider } from "../state/ResumeParseSyncContext";
@@ -16,9 +17,41 @@ const navItems = [
   { to: "/app/api-keys", label: "API Key Config" },
 ];
 
+function MobileMenuIcon({ open }) {
+  return (
+    <span aria-hidden className={`mobile-menu-icon${open ? " is-open" : ""}`}>
+      <span />
+      <span />
+      <span />
+    </span>
+  );
+}
+
 export function AppLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return undefined;
+    function onKeyDown(event) {
+      if (event.key === "Escape") {
+        setMobileNavOpen(false);
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileNavOpen]);
 
   async function handleLogout() {
     await logout();
@@ -44,6 +77,17 @@ export function AppLayout() {
           </p>
         </div>
         <div className="topbar-actions">
+          <button
+            aria-controls="app-sidebar-nav"
+            aria-expanded={mobileNavOpen}
+            aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"}
+            className="mobile-menu-btn"
+            onClick={() => setMobileNavOpen((open) => !open)}
+            type="button"
+          >
+            <MobileMenuIcon open={mobileNavOpen} />
+            <span className="mobile-menu-btn-text">Menu</span>
+          </button>
           <ThemeToggle />
           <button
             className="ghost-btn topbar-logout-btn"
@@ -55,8 +99,31 @@ export function AppLayout() {
         </div>
       </header>
 
+      <button
+        aria-hidden={!mobileNavOpen}
+        aria-label="Close navigation menu"
+        className={`mobile-nav-backdrop${mobileNavOpen ? " is-open" : ""}`}
+        onClick={() => setMobileNavOpen(false)}
+        tabIndex={mobileNavOpen ? 0 : -1}
+        type="button"
+      />
+
       <div className="app-grid">
-        <aside className="sidebar glass-side-panel">
+        <aside
+          className={`sidebar glass-side-panel${mobileNavOpen ? " is-open" : ""}`}
+          id="app-sidebar-nav"
+        >
+          <div className="sidebar-mobile-header">
+            <p className="eyebrow">Navigation</p>
+            <button
+              aria-label="Close navigation menu"
+              className="mobile-menu-close"
+              onClick={() => setMobileNavOpen(false)}
+              type="button"
+            >
+              ×
+            </button>
+          </div>
           <p className="sidebar-user">
             Signed in as <strong>{user?.email || "unknown user"}</strong>
           </p>
@@ -67,6 +134,7 @@ export function AppLayout() {
                 className={({ isActive }) =>
                   isActive ? "nav-link nav-link-active" : "nav-link"
                 }
+                onClick={() => setMobileNavOpen(false)}
                 to={item.to}
               >
                 {item.label}
