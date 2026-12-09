@@ -76,6 +76,15 @@ export function ResumesPage() {
     });
   }, [resumes]);
 
+  const hasResume = !loading && resumes.length > 0;
+  const uploadSubmitLabel = uploading
+    ? hasResume
+      ? "Replacing…"
+      : "Uploading…"
+    : hasResume
+      ? "Replace"
+      : "Upload";
+
   async function handleUpload(event) {
     event.preventDefault();
     if (!file) {
@@ -88,7 +97,9 @@ export function ResumesPage() {
     setError("");
     try {
       const response = await uploadResume({ file });
-      toast.success(response.message || "Resume uploaded");
+      toast.success(
+        response.message || (hasResume ? "Resume replaced" : "Resume uploaded"),
+      );
       setFile(null);
       setUploadFieldKey((key) => key + 1);
       setPostUploadResume(response.data || null);
@@ -160,16 +171,22 @@ export function ResumesPage() {
       <header className="section-head">
         <h2>Resumes</h2>
         <p>
-          Upload a file anytime. Extraction for job search is manual—use Extract after upload or from the
-          list below.
+          You can store one resume at a time. Upload a new file to replace the current one. Extraction for
+          job search is manual—use Extract after upload or below.
         </p>
       </header>
 
       <article className="card resumes-list-card">
         <form className="resumes-upload-panel" onSubmit={handleUpload}>
           <header className="resumes-upload-panel-head">
-            <h3 className="resumes-upload-title">Add a Resume</h3>
-            <p className="field-help-text">PDF, DOC, or DOCX</p>
+            <h3 className="resumes-upload-title">
+              {hasResume ? "Replace resume" : "Add a resume"}
+            </h3>
+            <p className="field-help-text">
+              {hasResume
+                ? "Choosing a new file and submitting will remove the previous file from storage."
+                : "PDF, DOC, or DOCX"}
+            </p>
           </header>
           <div className="resumes-upload-row">
             <label className="resumes-upload-file-label">
@@ -186,7 +203,7 @@ export function ResumesPage() {
               disabled={uploading}
               type="submit"
             >
-              {uploading ? "Uploading…" : "Upload"}
+              {uploadSubmitLabel}
             </button>
           </div>
           {error ? <p className="error-text resumes-upload-error">{error}</p> : null}
@@ -194,9 +211,9 @@ export function ResumesPage() {
 
         <div aria-hidden="true" className="resumes-upload-divider" />
 
-        <h3 className="resumes-list-title">Uploaded files</h3>
-        {loading ? <p>Loading resumes...</p> : null}
-        {!loading && resumes.length === 0 ? <p>No resumes uploaded yet.</p> : null}
+        <h3 className="resumes-list-title">Your resume</h3>
+        {loading ? <p>Loading resume…</p> : null}
+        {!loading && resumes.length === 0 ? <p>No resume uploaded yet.</p> : null}
         {!loading && resumes.length > 0 ? (
           <div className="table-wrap resumes-table-wrap">
             <table className="table resumes-table">
