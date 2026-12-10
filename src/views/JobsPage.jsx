@@ -11,6 +11,7 @@ import { useActiveJobScraping } from "../hooks/useActiveJobScraping";
 import { JobAnalysisActivityBanner } from "../ui/JobAnalysisActivityBanner";
 import { JobScrapingActivityBanner } from "../ui/JobScrapingActivityBanner";
 import { JobsMatchCell } from "../ui/JobsMatchCell";
+import { scrollAppToTop } from "../utils/scrollAppToTop";
 
 const PAGE_LIMIT = 10;
 const JOB_STATUS_POLL_MS = 2800;
@@ -160,6 +161,7 @@ export function JobsPage({ listMode = "all" }) {
       if (!query && !sourcePlatform && page !== 1) {
         setPage(1);
       }
+      scrollAppToTop();
     }
     prevActiveRunsRef.current = activeRuns.length;
   }, [activeRuns.length, jobs, query, sourcePlatform, page]);

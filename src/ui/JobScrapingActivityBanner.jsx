@@ -38,8 +38,16 @@ export function JobScrapingActivityBanner({ activeRuns = [], structuringCount = 
   const saved = primary?.jobs_saved ?? 0;
   const dupes = primary?.duplicate_count ?? 0;
 
+  const liveSummary = scraping
+    ? `Job search running. Found ${found}, saved ${saved}${dupes ? `, ${dupes} duplicates skipped` : ""}.`
+    : `Structuring ${structuringCount} job${structuringCount === 1 ? "" : "s"} in the background.`;
+
   return (
-    <article className="jobs-scrape-activity" role="status" aria-live="polite">
+    <article
+      className="jobs-scrape-activity"
+      id="jobs-scrape-activity"
+      aria-labelledby="jobs-scrape-activity-title"
+    >
       <div className="jobs-scrape-activity-shimmer" aria-hidden="true" />
       <div className="jobs-scrape-activity-body">
         <div className="jobs-scrape-activity-head">
@@ -47,7 +55,7 @@ export function JobScrapingActivityBanner({ activeRuns = [], structuringCount = 
             <span className="jobs-scrape-pulse-dot" aria-hidden="true" />
             Live
           </span>
-          <h3 className="jobs-scrape-activity-title">
+          <h3 className="jobs-scrape-activity-title" id="jobs-scrape-activity-title">
             {scraping ? "Job search running in the background" : "Finishing AI structuring"}
           </h3>
           {scraping ? (
@@ -56,6 +64,10 @@ export function JobScrapingActivityBanner({ activeRuns = [], structuringCount = 
             <StatusPill value="processing" />
           )}
         </div>
+
+        <p className="visually-hidden" aria-live="polite" aria-atomic="true">
+          {liveSummary}
+        </p>
 
         {scraping ? (
           <>

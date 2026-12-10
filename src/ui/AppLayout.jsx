@@ -5,6 +5,7 @@ import { useAuth } from "../state/useAuth";
 import { ResumeParseSyncProvider } from "../state/ResumeParseSyncContext";
 import { ResumeUploadPromptModal } from "./ResumeUploadPromptModal";
 import { ThemeToggle } from "./ThemeToggle.jsx";
+import { scrollAppToTop } from "../utils/scrollAppToTop";
 
 const navItems = [
   { to: "/app/dashboard", label: "Dashboard" },
@@ -35,6 +36,7 @@ export function AppLayout() {
 
   useEffect(() => {
     setMobileNavOpen(false);
+    scrollAppToTop();
   }, [location.pathname]);
 
   useEffect(() => {

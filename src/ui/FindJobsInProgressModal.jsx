@@ -1,9 +1,16 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { scrollAppToTop } from "../utils/scrollAppToTop";
 import { ModalLayer } from "./ModalLayer";
 
 export function FindJobsInProgressModal({ open, runId, onClose }) {
   const navigate = useNavigate();
   if (!open) return null;
+
+  function goToJobsPage() {
+    onClose?.();
+    scrollAppToTop();
+    navigate("/app/jobs");
+  }
 
   const runLabel =
     runId != null && runId !== "?" && String(runId).trim() !== ""
@@ -26,21 +33,18 @@ export function FindJobsInProgressModal({ open, runId, onClose }) {
         </div>
         <p className="muted find-jobs-progress-modal-copy">
           Your job finding is in progress. We&apos;re scraping and saving matches in the background.
-          Open the <Link to="/app/jobs">Jobs page</Link> to view saved listings as they appear. You can run{" "}
+          Open the{" "}
+          <button className="link-btn" onClick={goToJobsPage} type="button">
+            Jobs page
+          </button>{" "}
+          to view saved listings as they appear. You can run{" "}
           <strong>Structure job desc</strong> there when you&apos;re ready.
         </p>
         <div className="modal-actions resume-upload-modal-actions">
           <button className="ghost-btn" onClick={onClose} type="button">
             Stay on Find Jobs
           </button>
-          <button
-            className="primary-btn"
-            onClick={() => {
-              onClose?.();
-              navigate("/app/jobs");
-            }}
-            type="button"
-          >
+          <button className="primary-btn" onClick={goToJobsPage} type="button">
             Go to Jobs
           </button>
         </div>
