@@ -29,6 +29,19 @@ const DATE_POSTED_DEFAULT_BY_PLATFORM = {
   naukri: "any",
 };
 
+/** Matches naukri.com search bar experience dropdown (single value, not a range). */
+const NAUKRI_EXPERIENCE_OPTIONS = [
+  { value: "", label: "Any experience" },
+  { value: "0", label: "Fresher" },
+  ...Array.from({ length: 15 }, (_, i) => {
+    const y = i + 1;
+    return { value: String(y), label: y === 1 ? "1 year" : `${y} years` };
+  }),
+  { value: "20", label: "20 years" },
+  { value: "25", label: "25 years" },
+  { value: "30", label: "30 years" },
+];
+
 function datePostedOptions(platformId) {
   const anyLabel = platformId === "indeed" ? "All dates" : "Any time";
   const lastWideLabel = platformId === "indeed" ? "Last 14 days" : "Last 30 days";
@@ -70,15 +83,16 @@ const PLATFORM_UI = {
   },
   naukri: {
     experience: true,
+    experienceNaukriDropdown: true,
     workMode: true,
     employmentType: false,
     datePosted: true,
     worldwideLocation: false,
     filterTitle: "Naukri filters",
     filterHint:
-      "Naukri is India-only. «Date posted» maps to jobAge (not shown on the basic search bar). Use «Any time» to match open results like naukri.com; Last 24 hours often returns only a few jobs.",
+      "Naukri is India-only. Experience uses one dropdown like naukri.com (e.g. 2 years → roles around 2 yrs experience). «Date posted» maps to jobAge.",
     experienceHelp:
-      "Min–max years required on the posting (Naukri experience filter). Leave blank for any.",
+      "Same as Naukri’s search bar: one experience level, not a min–max range. Leave as Any to skip.",
     rolePlaceholder: "e.g. Nodejs Developer",
   },
 };
@@ -128,6 +142,7 @@ export function FindJobsPage() {
   const [cities, setCities] = useState([]);
   const [expMin, setExpMin] = useState("");
   const [expMax, setExpMax] = useState("");
+  const [naukriExperience, setNaukriExperience] = useState("");
   const [workMode, setWorkMode] = useState("any");
   const [employmentType, setEmploymentType] = useState("any");
   const [datePosted, setDatePosted] = useState("24h");
@@ -162,6 +177,12 @@ export function FindJobsPage() {
     }
     if (id === "naukri") {
       setCountry((prev) => (prev.trim() ? prev : "India"));
+    }
+    if (id !== "naukri") {
+      setNaukriExperience("");
+    } else {
+      setExpMin("");
+      setExpMax("");
     }
   }
 
@@ -304,18 +325,25 @@ export function FindJobsPage() {
       const countryForSearch = isNaukri
         ? "India"
         : normalizedCountry || undefined;
+      const naukriExpYears =
+        isNaukri && naukriExperience !== "" ? parseInt(naukriExperience, 10) : null;
+      const linkedInStyleMin =
+        !isNaukri && platformUi.experience && expMin !== "" ? parseInt(expMin, 10) : undefined;
+      const linkedInStyleMax =
+        !isNaukri && platformUi.experience && expMax !== "" ? parseInt(expMax, 10) : undefined;
+
       const res = await startJobScrapingSearch({
         role: role.trim(),
         location: location.trim() || undefined,
         country: countryForSearch,
         experience_min_years:
-          platformUi.experience && expMin !== ""
-            ? parseInt(expMin, 10)
-            : undefined,
+          naukriExpYears != null && !Number.isNaN(naukriExpYears)
+            ? naukriExpYears
+            : linkedInStyleMin,
         experience_max_years:
-          platformUi.experience && expMax !== ""
-            ? parseInt(expMax, 10)
-            : undefined,
+          naukriExpYears != null && !Number.isNaN(naukriExpYears)
+            ? naukriExpYears
+            : linkedInStyleMax,
         work_mode:
           platformUi.workMode && workMode !== "any" ? workMode : undefined,
         employment_type:
@@ -513,7 +541,27 @@ export function FindJobsPage() {
               <p className="field-help-text find-jobs-filter-hint">{platformUi.filterHint}</p>
             ) : null}
             <div className="form-grid form-grid-two-col">
-              {platformUi.experience ? (
+              {platformUi.experience && platformUi.experienceNaukriDropdown ? (
+                <label>
+                  Experience
+                  <select
+                    className="input"
+                    disabled={findLoading || !canSearch}
+                    onChange={(e) => setNaukriExperience(e.target.value)}
+                    value={naukriExperience}
+                  >
+                    {NAUKRI_EXPERIENCE_OPTIONS.map((opt) => (
+                      <option key={opt.value || "any"} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  {platformUi.experienceHelp ? (
+                    <span className="field-help-text">{platformUi.experienceHelp}</span>
+                  ) : null}
+                </label>
+              ) : null}
+              {platformUi.experience && !platformUi.experienceNaukriDropdown ? (
                 <div className="find-exp-group">
                   <span className="find-exp-group-label">
                     {platform === "linkedin" ? "Experience (years → level)" : "Experience (years)"}
