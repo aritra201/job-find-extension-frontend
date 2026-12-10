@@ -2362,13 +2362,15 @@ body {
   margin: 0;
 }
 
-/* Google Identity Services button — one visible control, width set from container */
+/* Google Identity Services — medium button, scaled to match auth field height */
 .google-login-wrap {
+  --google-login-scale: 0.9;
   width: 100%;
-  min-height: 44px;
+  min-height: 2.5rem;
   display: flex;
   justify-content: center;
   align-items: center;
+  margin: 0.1rem 0 0;
 }
 
 .google-login-slot {
@@ -2377,25 +2379,31 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  overflow: hidden;
+  min-height: 2.5rem;
+  max-height: 2.65rem;
 }
 
 .google-login-slot > div {
-  width: 100%;
+  width: calc(100% / var(--google-login-scale));
+  max-width: calc(400px / var(--google-login-scale));
   display: flex;
   justify-content: center;
+  transform: scale(var(--google-login-scale));
+  transform-origin: center center;
 }
 
 .google-login-slot iframe {
   display: block;
   margin: 0 auto;
-  border-radius: 0.7rem;
+  border-radius: 0.65rem;
 }
 
 .google-login-skeleton {
   width: 100%;
   max-width: 400px;
-  min-height: 44px;
-  border-radius: 0.7rem;
+  min-height: 2.5rem;
+  border-radius: 0.65rem;
   border: 1px solid rgba(12, 28, 48, 0.08);
   background: rgba(255, 255, 255, 0.5);
 }

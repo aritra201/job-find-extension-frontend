@@ -80,7 +80,7 @@ export function GoogleAuthButtons({ intent, onSuccess, onError }) {
             onError={handleGoogleError}
             onSuccess={handleGoogleSuccess}
             shape="rectangular"
-            size="large"
+            size="medium"
             text={text}
             theme="outline"
             useOneTap={false}
