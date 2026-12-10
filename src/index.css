@@ -1406,13 +1406,6 @@ label {
     gap: 0.75rem;
   }
 
-  .theme-toggle-auth-fixed {
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    bottom: max(1rem, env(safe-area-inset-bottom, 0px));
-  }
-
   .app-shell {
     padding: 0.9rem;
   }
@@ -4341,10 +4334,21 @@ summary {
 
 .theme-toggle-auth-fixed {
   position: fixed;
-  bottom: 1.1rem;
-  left: 1.1rem;
   z-index: 1040;
+  bottom: max(1.1rem, env(safe-area-inset-bottom, 0px));
+  left: max(1.1rem, env(safe-area-inset-left, 0px));
+  transform: none;
   box-shadow: var(--shadow-soft);
+  max-width: calc(100vw - 2.2rem);
+}
+
+@media (max-width: 720px) {
+  .theme-toggle-auth-fixed {
+    left: 11%;
+    right: auto;
+    transform: translateX(-50%);
+    max-width: min(100%, calc(100vw - 1.5rem));
+  }
 }
 
 .apply-profile-sync-form textarea.input {
