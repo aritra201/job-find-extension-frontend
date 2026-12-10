@@ -1,5 +1,6 @@
 import { useAuth } from "../state/useAuth";
 import { getDashboardWelcomeLine } from "../utils/dashboardWelcome";
+import { OnboardingReadinessCard } from "../ui/OnboardingReadinessCard";
 import { AppliedJobsGraphCard, SavedJobsGraphCard } from "../ui/SavedJobsGraphCard";
 
 export function DashboardPage() {
@@ -12,6 +13,8 @@ export function DashboardPage() {
         <p className="eyebrow">MVP Dashboard</p>
         <h2>{welcomeLine}</h2>
       </article>
+
+      <OnboardingReadinessCard />
 
       <SavedJobsGraphCard />
       <AppliedJobsGraphCard />

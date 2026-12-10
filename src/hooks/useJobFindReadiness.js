@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getApplyProfile } from "../api/applyProfileApi";
 import { getResumes } from "../api/resumeApi";
 import { getUserAiConfig } from "../api/userAiConfigApi";
+import { isApplyProfileReady } from "../utils/onboardingReadiness";
 
 function hasParsedResume(resumes) {
   return resumes.some((r) => r.status === "parsed");
@@ -20,14 +21,7 @@ function pickResumeForExtract(resumes) {
   );
 }
 
-export function isApplyProfileReady(profile) {
-  if (!profile) return false;
-  return Boolean(
-    String(profile.current_designation || "").trim() ||
-      String(profile.current_company || "").trim() ||
-      profile.total_experience_months != null,
-  );
-}
+export { isApplyProfileReady } from "../utils/onboardingReadiness";
 
 /**
  * Gate order for Find Your Jobs (extension-like flow, dashboard-only).

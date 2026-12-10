@@ -4595,6 +4595,320 @@ summary {
   }
 }
 
+/* ── Dashboard: onboarding readiness ── */
+
+.onboarding-card {
+  cursor: default;
+}
+
+.onboarding-card.kpi-card:hover {
+  transform: none;
+  background: var(--panel-bg);
+  box-shadow: var(--shadow-soft);
+}
+
+.onboarding-card-inner {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (min-width: 720px) {
+  .onboarding-card-inner {
+    grid-template-columns: auto 1fr;
+    gap: 1.5rem 2rem;
+  }
+}
+
+.onboarding-ring-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+}
+
+.onboarding-ring {
+  position: relative;
+  width: 7.5rem;
+  height: 7.5rem;
+}
+
+.onboarding-ring-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.onboarding-ring-track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--line) 85%, transparent);
+  stroke-width: 10;
+}
+
+.onboarding-ring-fill {
+  fill: none;
+  stroke: var(--eyebrow-accent);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 450ms ease;
+}
+
+.onboarding-ring-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink-950);
+}
+
+.onboarding-ring-caption {
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.onboarding-ring-loading {
+  width: 7.5rem;
+  height: 7.5rem;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+}
+
+.onboarding-copy h3 {
+  font-size: 1.16rem;
+  margin-top: 0.12rem;
+}
+
+.onboarding-lead {
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  max-width: 52ch;
+}
+
+.onboarding-steps {
+  list-style: none;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.onboarding-step {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.7rem;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--control-bg) 55%, transparent);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.onboarding-step-accordion {
+  text-decoration: none;
+}
+
+.onboarding-accordion-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--ink-950);
+  cursor: pointer;
+  text-align: left;
+}
+
+.onboarding-accordion-trigger-block {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.onboarding-accordion-trigger:hover .onboarding-step-title {
+  color: var(--eyebrow-accent);
+}
+
+.onboarding-accordion-chevron {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid var(--ink-500);
+  border-bottom: 2px solid var(--ink-500);
+  transform: rotate(-45deg);
+  transition: transform 180ms ease;
+  flex-shrink: 0;
+}
+
+.onboarding-accordion-chevron.is-open {
+  transform: rotate(45deg);
+}
+
+.onboarding-accordion-panel {
+  margin-top: 0.35rem;
+}
+
+.onboarding-step:hover {
+  border-color: var(--eyebrow-accent);
+  background: color-mix(in srgb, var(--eyebrow-accent) 8%, var(--control-bg));
+  text-decoration: none;
+}
+
+.onboarding-step-body {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.onboarding-step-title {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--ink-950);
+}
+
+.onboarding-step-hint {
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.onboarding-step-pct {
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.onboarding-step-icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.onboarding-step-icon-done {
+  background: color-mix(in srgb, #22c55e 22%, transparent);
+  color: #16a34a;
+  border: 1px solid color-mix(in srgb, #22c55e 45%, var(--line));
+}
+
+.onboarding-step-icon-pending {
+  border: 2px solid color-mix(in srgb, var(--ink-500) 50%, var(--line));
+}
+
+.onboarding-step-icon-progress {
+  border: 2px solid var(--eyebrow-accent);
+  border-top-color: transparent;
+  animation: onboarding-spin 0.75s linear infinite;
+}
+
+@keyframes onboarding-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.onboarding-step-complete .onboarding-step-pct {
+  color: #16a34a;
+}
+
+.onboarding-actions {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+}
+
+.onboarding-steps-item {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.onboarding-profile-sections {
+  list-style: none;
+  margin: 0 0 0 2rem;
+  padding: 0.35rem 0 0;
+  display: grid;
+  gap: 0.3rem;
+  border-left: 2px solid color-mix(in srgb, var(--eyebrow-accent) 35%, var(--line));
+  padding-left: 0.65rem;
+}
+
+.onboarding-profile-section-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(3.5rem, 5rem) auto;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.45rem;
+  border-radius: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.8rem;
+}
+
+.onboarding-profile-section-row:hover {
+  background: color-mix(in srgb, var(--eyebrow-accent) 6%, transparent);
+  text-decoration: none;
+}
+
+.onboarding-profile-section-name {
+  color: var(--ink-700);
+  line-height: 1.3;
+}
+
+.onboarding-profile-section-track {
+  height: 0.35rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 75%, transparent);
+  overflow: hidden;
+}
+
+.onboarding-profile-section-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--eyebrow-accent);
+  min-width: 0;
+  transition: width 350ms ease;
+}
+
+.onboarding-profile-section-pct {
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-600, var(--ink-500));
+  min-width: 2.25rem;
+  text-align: right;
+}
+
+@media (max-width: 520px) {
+  .onboarding-profile-sections {
+    margin-left: 0.35rem;
+  }
+
+  .onboarding-profile-section-row {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+  }
+
+  .onboarding-profile-section-track {
+    grid-column: 1 / -1;
+  }
+}
+
 /* ── Dashboard: saved jobs graph ── */
 
 .dashboard-graph-card {
