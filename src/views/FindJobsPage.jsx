@@ -101,6 +101,24 @@ function isRunInFlight(status) {
   return status === "queued" || status === "running";
 }
 
+function FindJobsFilterField({ label, help, reserveHelpSpace = false, className = "", children }) {
+  const rootClass = ["find-jobs-filter-field", className].filter(Boolean).join(" ");
+  return (
+    <div className={rootClass}>
+      <label>
+        {label}
+        {children}
+      </label>
+      {help ? <span className="field-help-text">{help}</span> : null}
+      {reserveHelpSpace && !help ? (
+        <span aria-hidden="true" className="field-help-text field-help-text--reserve">
+          {"\u00a0"}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 function FindJobsRunMeta({ run }) {
   const saved = run.jobs_saved ?? 0;
   const found = run.jobs_found ?? 0;
@@ -540,10 +558,9 @@ export function FindJobsPage() {
             {platformUi.filterHint ? (
               <p className="field-help-text find-jobs-filter-hint">{platformUi.filterHint}</p>
             ) : null}
-            <div className="form-grid form-grid-two-col">
+            <div className="form-grid form-grid-two-col find-jobs-filters-grid">
               {platformUi.experience && platformUi.experienceNaukriDropdown ? (
-                <label>
-                  Experience
+                <FindJobsFilterField help={platformUi.experienceHelp} label="Experience">
                   <select
                     className="input"
                     disabled={findLoading || !canSearch}
@@ -556,16 +573,16 @@ export function FindJobsPage() {
                       </option>
                     ))}
                   </select>
-                  {platformUi.experienceHelp ? (
-                    <span className="field-help-text">{platformUi.experienceHelp}</span>
-                  ) : null}
-                </label>
+                </FindJobsFilterField>
               ) : null}
               {platformUi.experience && !platformUi.experienceNaukriDropdown ? (
-                <div className="find-exp-group">
-                  <span className="find-exp-group-label">
-                    {platform === "linkedin" ? "Experience (years → level)" : "Experience (years)"}
-                  </span>
+                <FindJobsFilterField
+                  className="find-jobs-filter-field--experience-range"
+                  help={platformUi.experienceHelp}
+                  label={
+                    platform === "linkedin" ? "Experience (years → level)" : "Experience (years)"
+                  }
+                >
                   <div className="find-exp-row">
                     <input
                       aria-label="Minimum years"
@@ -591,15 +608,15 @@ export function FindJobsPage() {
                       value={expMax}
                     />
                   </div>
-                  {platformUi.experienceHelp ? (
-                    <span className="field-help-text">{platformUi.experienceHelp}</span>
-                  ) : null}
-                </div>
+                </FindJobsFilterField>
               ) : null}
 
               {platformUi.workMode ? (
-                <label>
-                  Work mode
+                <FindJobsFilterField
+                  help={platformUi.workModeNote}
+                  label="Work mode"
+                  reserveHelpSpace={Boolean(platformUi.experienceHelp && !platformUi.workModeNote)}
+                >
                   <select
                     className="input"
                     disabled={findLoading || !canSearch}
@@ -611,15 +628,11 @@ export function FindJobsPage() {
                     <option value="hybrid">Hybrid</option>
                     <option value="onsite">On-site</option>
                   </select>
-                  {platformUi.workModeNote ? (
-                    <span className="field-help-text">{platformUi.workModeNote}</span>
-                  ) : null}
-                </label>
+                </FindJobsFilterField>
               ) : null}
 
               {platformUi.employmentType ? (
-                <label>
-                  Employment type
+                <FindJobsFilterField label="Employment type">
                   <select
                     className="input"
                     disabled={findLoading || !canSearch}
@@ -634,12 +647,11 @@ export function FindJobsPage() {
                     <option value="internship">Internship</option>
                     <option value="volunteer">Volunteer</option>
                   </select>
-                </label>
+                </FindJobsFilterField>
               ) : null}
 
               {platformUi.datePosted ? (
-                <label>
-                  Date posted
+                <FindJobsFilterField label="Date posted" reserveHelpSpace={Boolean(platformUi.workModeNote)}>
                   <select
                     className="input"
                     disabled={findLoading || !canSearch}
@@ -652,13 +664,12 @@ export function FindJobsPage() {
                       </option>
                     ))}
                   </select>
-                </label>
+                </FindJobsFilterField>
               ) : null}
 
-              <label>
-                Max jobs (1–50)
+              <FindJobsFilterField className="find-jobs-filter-field--max-jobs" label="Max jobs (1–50)">
                 <input
-                  className="input find-jobs-max-input"
+                  className="input"
                   disabled={findLoading || !canSearch}
                   max={50}
                   min={1}
@@ -666,7 +677,7 @@ export function FindJobsPage() {
                   type="number"
                   value={maxJobs}
                 />
-              </label>
+              </FindJobsFilterField>
             </div>
           </div>
 
