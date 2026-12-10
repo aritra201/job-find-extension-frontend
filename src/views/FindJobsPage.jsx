@@ -12,6 +12,7 @@ import {
   FindJobsParseGateModal,
   FindJobsResumeGateModal,
 } from "../ui/FindJobsGateModals";
+import { FindJobsInProgressModal } from "../ui/FindJobsInProgressModal";
 import { AiKeyInvalidModal, AiKeySetupModal } from "../ui/AiKeyModals";
 import { StatusPill } from "../ui/StatusPill";
 
@@ -82,6 +83,41 @@ const PLATFORM_UI = {
   },
 };
 
+function isRunInFlight(status) {
+  return status === "queued" || status === "running";
+}
+
+function FindJobsRunMeta({ run }) {
+  const saved = run.jobs_saved ?? 0;
+  const found = run.jobs_found ?? 0;
+  const duplicates = run.duplicate_count ?? 0;
+
+  if (isRunInFlight(run.status)) {
+    const hasCounts = saved > 0 || found > 0;
+    return (
+      <p className="find-jobs-run-meta find-jobs-run-meta--active" role="status">
+        <span aria-hidden="true" className="find-jobs-run-active-indicator">
+          <span className="find-jobs-run-active-dot" />
+          <span className="find-jobs-run-active-dot" />
+          <span className="find-jobs-run-active-dot" />
+        </span>
+        <span className="find-jobs-run-active-text">
+          {hasCounts
+            ? `Saving jobs — ${saved} saved · ${found} found so far`
+            : "Searching boards and saving jobs — counts update shortly"}
+        </span>
+      </p>
+    );
+  }
+
+  return (
+    <p className="muted find-jobs-run-meta">
+      Saved {saved} / found {found}
+      {duplicates ? ` · ${duplicates} duplicates` : ""}
+    </p>
+  );
+}
+
 export function FindJobsPage() {
   const readiness = useJobFindReadiness();
   const [platform, setPlatform] = useState("linkedin");
@@ -104,6 +140,8 @@ export function FindJobsPage() {
   const [aiSetupOpen, setAiSetupOpen] = useState(false);
   const [aiInvalidOpen, setAiInvalidOpen] = useState(false);
   const [aiInvalidMessage, setAiInvalidMessage] = useState("");
+  const [findProgressModalOpen, setFindProgressModalOpen] = useState(false);
+  const [findProgressRunId, setFindProgressRunId] = useState(null);
 
   const trimmedCountry = country.trim();
   const matchedCountry = trimmedCountry
@@ -291,8 +329,10 @@ export function FindJobsPage() {
         run_name: `${role.trim()} — ${platform} — ${countryForSearch || "any"}`,
       });
       const runId = res.data?.id ?? "?";
+      setFindProgressRunId(runId);
+      setFindProgressModalOpen(true);
       setFindMessage(
-        `Search queued (run #${runId}). New jobs will appear under Jobs in a few minutes. Job structuring uses your active API key.`,
+        `Search queued. New jobs will appear under Jobs in a few minutes. Job structuring uses your active API key.`,
       );
       await loadRuns();
     } catch (err) {
@@ -613,15 +653,15 @@ export function FindJobsPage() {
             <div className="find-jobs-runs-scroll">
               <ul className="find-jobs-runs-list">
                 {runs.map((run) => (
-                  <li key={run.id} className="find-jobs-run-item">
+                  <li
+                    key={run.id}
+                    className={`find-jobs-run-item${isRunInFlight(run.status) ? " find-jobs-run-item--active" : ""}`}
+                  >
                     <div className="find-jobs-run-item-head">
                       <strong className="find-jobs-run-name">{run.run_name || `Run #${run.id}`}</strong>
                       <StatusPill value={run.status} />
                     </div>
-                    <p className="muted find-jobs-run-meta">
-                      Saved {run.jobs_saved ?? 0} / found {run.jobs_found ?? 0}
-                      {run.duplicate_count ? ` · ${run.duplicate_count} duplicates` : ""}
-                    </p>
+                    <FindJobsRunMeta run={run} />
                   </li>
                 ))}
               </ul>
@@ -629,6 +669,12 @@ export function FindJobsPage() {
           )}
         </article>
       ) : null}
+
+      <FindJobsInProgressModal
+        onClose={() => setFindProgressModalOpen(false)}
+        open={findProgressModalOpen}
+        runId={findProgressRunId}
+      />
 
       <FindJobsResumeGateModal
         onUploaded={() => readiness.refresh()}

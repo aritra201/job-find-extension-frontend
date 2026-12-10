@@ -4176,6 +4176,22 @@ summary {
   font-size: 0.88rem;
 }
 
+.find-jobs-progress-modal-copy {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.find-jobs-progress-modal-copy a {
+  color: var(--text-link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.find-jobs-progress-modal-copy a:hover {
+  color: var(--text-link-hover, var(--text-link));
+}
+
 .find-jobs-runs-scroll {
   --find-jobs-run-gap: 0.65rem;
   --find-jobs-run-row-min: 4.85rem;
@@ -4223,6 +4239,97 @@ summary {
   margin: 0.35rem 0 0;
   font-size: 0.88rem;
   color: var(--ink-500);
+}
+
+.find-jobs-run-item--active {
+  position: relative;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--eyebrow-accent) 42%, var(--nested-surface-border));
+}
+
+.find-jobs-run-meta--active {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 0.35rem 0 0;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--eyebrow-accent);
+  line-height: 1.4;
+}
+
+.find-jobs-run-active-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  flex-shrink: 0;
+  margin-top: 0.28rem;
+}
+
+.find-jobs-run-active-dot {
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.35;
+  animation: find-jobs-run-dot-bounce 1.05s ease-in-out infinite;
+}
+
+.find-jobs-run-active-dot:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.find-jobs-run-active-dot:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes find-jobs-run-dot-bounce {
+  0%,
+  70%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.find-jobs-run-item--active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    color-mix(in srgb, var(--eyebrow-accent) 12%, transparent) 48%,
+    transparent 92%
+  );
+  background-size: 220% 100%;
+  animation: find-jobs-run-shimmer 2.4s ease-in-out infinite;
+}
+
+@keyframes find-jobs-run-shimmer {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -40% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .find-jobs-run-active-dot,
+  .find-jobs-run-item--active::after {
+    animation: none;
+  }
+
+  .find-jobs-run-active-dot {
+    opacity: 0.85;
+  }
 }
 
 .apply-profile-head {
