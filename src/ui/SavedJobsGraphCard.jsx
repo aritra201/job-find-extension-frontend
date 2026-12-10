@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getSavedJobsGraph } from "../api/dashboardApi";
+import { getAppliedJobsGraph, getSavedJobsGraph } from "../api/dashboardApi";
 import { formatJobSourceLabel } from "../utils/format";
 import { getJobSourceColor } from "../utils/jobSourceColors";
 
@@ -105,7 +105,28 @@ function buildStackSegments(bySource, platformOrder, barPixelHeight) {
   return segments;
 }
 
-export function SavedJobsGraphCard() {
+/**
+ * @param {{
+ *   eyebrow: string,
+ *   title: string,
+ *   lead: string,
+ *   rangeVerb: string,
+ *   emptyRangeMessage: string,
+ *   chartAriaLabel: string,
+ *   loadErrorMessage: string,
+ *   fetchGraph: (params: { days: number, interval: 'day' }) => Promise<{ data?: object }>,
+ * }} props
+ */
+export function DashboardJobsGraphCard({
+  eyebrow,
+  title,
+  lead,
+  rangeVerb,
+  emptyRangeMessage,
+  chartAriaLabel,
+  loadErrorMessage,
+  fetchGraph,
+}) {
   const [days, setDays] = useState(30);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -117,15 +138,15 @@ export function SavedJobsGraphCard() {
     setError("");
     setActiveIndex(null);
     try {
-      const res = await getSavedJobsGraph({ days, interval: "day" });
+      const res = await fetchGraph({ days, interval: "day" });
       setGraph(res.data ?? null);
     } catch (err) {
       setGraph(null);
-      setError(err.message || "Could not load saved jobs graph");
+      setError(err.message || loadErrorMessage);
     } finally {
       setLoading(false);
     }
-  }, [days]);
+  }, [days, fetchGraph, loadErrorMessage]);
 
   useEffect(() => {
     load();
@@ -207,23 +228,21 @@ export function SavedJobsGraphCard() {
     const breakdown = parts.length ? ` — ${parts.join(" · ")}` : "";
     return `${formatDayLong(activeBar.label)}: ${activeBar.count} job${
       activeBar.count === 1 ? "" : "s"
-    } saved${breakdown}`;
-  }, [activeBar]);
+    } ${rangeVerb}${breakdown}`;
+  }, [activeBar, rangeVerb]);
 
   return (
     <article className="dashboard-graph-card kpi-card">
       <header className="dashboard-graph-head">
         <div>
-          <p className="eyebrow">Saved jobs</p>
-          <h3>Recent activity</h3>
-          <p className="dashboard-graph-lead muted">
-            Each bar is one calendar day (UTC). Colors show where jobs came from.
-          </p>
+          <p className="eyebrow">{eyebrow}</p>
+          <h3>{title}</h3>
+          <p className="dashboard-graph-lead muted">{lead}</p>
         </div>
         <div className="dashboard-graph-meta">
           {!loading && graph ? (
             <p className="dashboard-graph-stat muted">
-              <strong>{graph.total_in_range}</strong> saved in {graph.days}d
+              <strong>{graph.total_in_range}</strong> {rangeVerb} in {graph.days}d
               <span className="dashboard-graph-stat-sep">·</span>
               <strong>{graph.total_all_time}</strong> all time
             </p>
@@ -269,10 +288,10 @@ export function SavedJobsGraphCard() {
         {loading ? (
           <p className="muted dashboard-graph-placeholder">Loading chart…</p>
         ) : points.length === 0 ? (
-          <p className="muted dashboard-graph-placeholder">No saved jobs in this range yet.</p>
+          <p className="muted dashboard-graph-placeholder">{emptyRangeMessage}</p>
         ) : (
           <svg
-            aria-label="Stacked bar chart of jobs saved per day by source"
+            aria-label={chartAriaLabel}
             className="dashboard-graph-svg"
             role="img"
             viewBox={`0 0 ${CHART_W} ${CHART_H}`}
@@ -415,5 +434,35 @@ export function SavedJobsGraphCard() {
         </div>
       ) : null}
     </article>
+  );
+}
+
+export function SavedJobsGraphCard() {
+  return (
+    <DashboardJobsGraphCard
+      chartAriaLabel="Stacked bar chart of jobs saved per day by source"
+      emptyRangeMessage="No saved jobs in this range yet."
+      eyebrow="Saved jobs"
+      fetchGraph={getSavedJobsGraph}
+      lead="Each bar is one calendar day (UTC). Colors show where jobs came from."
+      loadErrorMessage="Could not load saved jobs graph"
+      rangeVerb="saved"
+      title="Recent activity"
+    />
+  );
+}
+
+export function AppliedJobsGraphCard() {
+  return (
+    <DashboardJobsGraphCard
+      chartAriaLabel="Stacked bar chart of jobs applied per day by source"
+      emptyRangeMessage="No applications marked in this range yet."
+      eyebrow="Applied jobs"
+      fetchGraph={getAppliedJobsGraph}
+      lead="Each bar is the day you marked a job as applied (UTC). Colors show the job source."
+      loadErrorMessage="Could not load applied jobs graph"
+      rangeVerb="applied"
+      title="Application activity"
+    />
   );
 }

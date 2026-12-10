@@ -1,6 +1,6 @@
 import { useAuth } from "../state/useAuth";
 import { getDashboardWelcomeLine } from "../utils/dashboardWelcome";
-import { SavedJobsGraphCard } from "../ui/SavedJobsGraphCard";
+import { AppliedJobsGraphCard, SavedJobsGraphCard } from "../ui/SavedJobsGraphCard";
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -14,6 +14,7 @@ export function DashboardPage() {
       </article>
 
       <SavedJobsGraphCard />
+      <AppliedJobsGraphCard />
     </section>
   );
 }

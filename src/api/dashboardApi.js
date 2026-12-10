@@ -1,6 +1,6 @@
 import { apiRequest } from "./http";
 
-function buildSavedJobsGraphQuery(params = {}) {
+function buildJobsGraphQuery(params = {}) {
   const query = new URLSearchParams();
   if (params.days != null && params.days !== "") {
     query.set("days", String(params.days));
@@ -14,7 +14,14 @@ function buildSavedJobsGraphQuery(params = {}) {
 
 /** @param {{ days?: number, interval?: 'day' | 'week' }} [params] */
 export function getSavedJobsGraph(params = {}) {
-  return apiRequest(`/dashboard/graphs/saved-jobs${buildSavedJobsGraphQuery(params)}`, {
+  return apiRequest(`/dashboard/graphs/saved-jobs${buildJobsGraphQuery(params)}`, {
+    auth: true,
+  });
+}
+
+/** @param {{ days?: number, interval?: 'day' | 'week' }} [params] */
+export function getAppliedJobsGraph(params = {}) {
+  return apiRequest(`/dashboard/graphs/applied-jobs${buildJobsGraphQuery(params)}`, {
     auth: true,
   });
 }
