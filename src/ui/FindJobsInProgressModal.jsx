@@ -35,7 +35,7 @@ export function FindJobsInProgressModal({ open, runId, onClose }) {
           Your job finding is in progress. We&apos;re scraping and saving matches in the background.
           Open the{" "}
           <button className="link-btn" onClick={goToJobsPage} type="button">
-            Jobs page
+            Saved Jobs page
           </button>{" "}
           to view saved listings as they appear. You can run{" "}
           <strong>Structure job desc</strong> there when you&apos;re ready.
@@ -45,7 +45,7 @@ export function FindJobsInProgressModal({ open, runId, onClose }) {
             Stay on Find Jobs
           </button>
           <button className="primary-btn" onClick={goToJobsPage} type="button">
-            Go to Jobs
+            Go to Saved Jobs
           </button>
         </div>
       </div>

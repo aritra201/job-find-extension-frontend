@@ -111,7 +111,7 @@ export function ApplyProfilePage() {
     <section className="section-stack">
       <header className="section-head apply-profile-head">
         <div>
-          <h2>Job Apply Profile</h2>
+          <h2>Job Profile</h2>
           <p className="muted">
             This data supplements your parsed resume during extension autofill — filling CTC, location,
             notice period, and other details that are not in a typical CV.

@@ -11,11 +11,11 @@ const navItems = [
   { to: "/app/dashboard", label: "Dashboard" },
   { to: "/app/resumes", label: "Resumes" },
   { to: "/app/find-jobs", label: "Find Your Jobs" },
-  { to: "/app/jobs", label: "Jobs" },
+  { to: "/app/jobs", label: "Saved Jobs" },
   { to: "/app/jobs/applied", label: "Applied Jobs" },
-  { to: "/app/apply-profile", label: "Apply Profile" },
-  { to: "/app/profile", label: "Profile" },
+  { to: "/app/apply-profile", label: "Job Profile" },
   { to: "/app/api-keys", label: "API Key Config" },
+  { to: "/app/profile", label: "My Profile" },
 ];
 
 function MobileMenuIcon({ open }) {

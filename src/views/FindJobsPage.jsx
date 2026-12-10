@@ -535,7 +535,7 @@ export function FindJobsPage() {
       ) : null}
 
       {readiness.gate === "error" ? (
-        <p className="error-text">Could not verify setup. Try again or open Resumes / Apply Profile.</p>
+        <p className="error-text">Could not verify setup. Try again or open Resumes / Job Profile.</p>
       ) : null}
 
       <article className={`card find-jobs-search-card${canSearch ? "" : " find-jobs-search-card--locked"}`}>

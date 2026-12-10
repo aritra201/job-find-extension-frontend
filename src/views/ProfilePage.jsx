@@ -83,7 +83,7 @@ export function ProfilePage() {
   return (
     <section className="section-stack">
       <header className="section-head">
-        <h2>Profile</h2>
+        <h2>My Profile</h2>
         <p>Update your account details.</p>
       </header>
 

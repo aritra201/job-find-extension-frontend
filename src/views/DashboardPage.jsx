@@ -11,10 +11,6 @@ export function DashboardPage() {
       <article className="hero-panel hero-panel-rich">
         <p className="eyebrow">MVP Dashboard</p>
         <h2>{welcomeLine}</h2>
-        <p className="hero-panel-copy">
-          This dashboard connects directly to your NestJS API for auth, resumes,
-          and saved jobs so you can move from random applications to targeted outreach.
-        </p>
         <div className="hero-quick-links">
           <Link
             className="text-btn"
@@ -50,7 +46,7 @@ export function DashboardPage() {
           className="kpi-card"
           to="/app/profile"
         >
-          <h3>Profile Control</h3>
+          <h3>My Profile</h3>
           <p>Maintain personal details used across authentication flows.</p>
         </Link>
       </div>
