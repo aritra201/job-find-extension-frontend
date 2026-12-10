@@ -4594,3 +4594,315 @@ summary {
     bottom: max(1rem, env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* ── Dashboard: saved jobs graph ── */
+
+.dashboard-graph-card {
+  display: grid;
+  gap: 0.85rem;
+  cursor: default;
+  text-decoration: none;
+  color: inherit;
+}
+
+.dashboard-graph-card.kpi-card:hover {
+  background: var(--panel-bg);
+  transform: none;
+  box-shadow: var(--shadow-soft);
+}
+
+.dashboard-graph-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.dashboard-graph-head h3 {
+  margin-top: 0.15rem;
+  font-size: 1.16rem;
+}
+
+.dashboard-graph-lead {
+  margin-top: 0.35rem;
+  font-size: 0.88rem;
+  max-width: 42rem;
+  line-height: 1.45;
+}
+
+.dashboard-graph-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--ink-700);
+}
+
+.dashboard-graph-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.dashboard-graph-legend-swatch {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 2px;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink-900) 12%, transparent);
+}
+
+.dashboard-graph-legend-swatch-inline {
+  display: inline-block;
+  vertical-align: -1px;
+  margin-right: 0.15rem;
+}
+
+.dashboard-graph-detail {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--ink-700);
+  min-height: 2.6em;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--control-bg) 80%, transparent);
+}
+
+.dashboard-graph-stat {
+  font-size: 0.88rem;
+  margin: 0;
+}
+
+.dashboard-graph-stat strong {
+  color: var(--ink-950);
+  font-weight: 700;
+}
+
+.dashboard-graph-stat-sep {
+  margin: 0 0.35rem;
+  opacity: 0.55;
+}
+
+.dashboard-graph-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.dashboard-graph-range-btn {
+  border: 1px solid var(--line);
+  background: var(--control-bg);
+  color: var(--ink-700);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+}
+
+.dashboard-graph-range-btn:hover:not(:disabled) {
+  border-color: var(--eyebrow-accent);
+  color: var(--ink-950);
+}
+
+.dashboard-graph-range-btn.is-active {
+  border-color: var(--eyebrow-accent);
+  background: color-mix(in srgb, var(--eyebrow-accent) 14%, var(--control-bg));
+  color: var(--ink-950);
+}
+
+.dashboard-graph-range-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.dashboard-graph-plot {
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--control-bg) 65%, transparent);
+  padding: 0.65rem 0.5rem 0.35rem;
+  overflow: visible;
+}
+
+.dashboard-graph-plot.is-loading,
+.dashboard-graph-plot:has(.dashboard-graph-placeholder:only-child) {
+  display: grid;
+  place-items: center;
+  min-height: 7.5rem;
+}
+
+.dashboard-graph-placeholder {
+  font-size: 0.92rem;
+  padding: 1rem;
+}
+
+.dashboard-graph-svg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 720 / 220;
+  display: block;
+  vertical-align: top;
+}
+
+.dashboard-graph-axis {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.dashboard-graph-grid {
+  stroke: color-mix(in srgb, var(--line) 75%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.dashboard-graph-bar-group.is-active rect[fill] {
+  filter: brightness(1.08);
+  stroke: color-mix(in srgb, var(--ink-950) 25%, transparent);
+  stroke-width: 0.5;
+}
+
+.dashboard-graph-bar-empty {
+  fill: color-mix(in srgb, var(--ink-500) 35%, transparent);
+}
+
+.dashboard-graph-y-label {
+  fill: var(--ink-500);
+  font-size: 11px;
+  font-family: var(--sans);
+}
+
+.dashboard-graph-xaxis {
+  margin-top: 0.1rem;
+  padding-bottom: 0;
+}
+
+.dashboard-graph-xaxis-caption {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dashboard-graph-xaxis-track {
+  position: relative;
+  height: 1.35rem;
+}
+
+.dashboard-graph-xaxis-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-600, var(--ink-500));
+  white-space: nowrap;
+  max-width: 4.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.dashboard-graph-xaxis-tick:first-child {
+  transform: translateX(0);
+  text-align: left;
+}
+
+.dashboard-graph-xaxis-tick:last-child {
+  transform: translateX(-100%);
+  text-align: right;
+}
+
+.dashboard-graph-sources {
+  display: grid;
+  gap: 0.45rem;
+  padding-top: 0.15rem;
+}
+
+.dashboard-graph-sources-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.dashboard-graph-source-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.dashboard-graph-source-row {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 7rem) 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.dashboard-graph-source-name {
+  color: var(--ink-700);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dashboard-graph-source-track {
+  height: 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 70%, transparent);
+  overflow: hidden;
+}
+
+.dashboard-graph-source-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  min-width: 2px;
+}
+
+.dashboard-graph-source-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ink-800, var(--ink-700));
+}
+
+.dashboard-graph-source-pct {
+  font-weight: 500;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 640px) {
+  .dashboard-graph-plot {
+    padding: 0.45rem 0.35rem 0.25rem;
+  }
+
+  .dashboard-graph-xaxis-caption {
+    margin-bottom: 0.2rem;
+  }
+
+  .dashboard-graph-xaxis-track {
+    height: 1.1rem;
+  }
+
+  .dashboard-graph-xaxis-tick {
+    font-size: 0.68rem;
+    max-width: 3.25rem;
+  }
+
+  .dashboard-graph-detail {
+    min-height: auto;
+    font-size: 0.84rem;
+  }
+}
