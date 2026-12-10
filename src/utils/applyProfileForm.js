@@ -53,30 +53,45 @@ export function applyProfileToForm(data) {
 }
 
 export function applyProfileToPayload(form) {
-  const num = (v) => (v === "" || v == null ? undefined : Number(v));
-  const str = (v) => (v === "" || v == null ? undefined : v);
-  const bool = (v) => (v === "" || v == null ? undefined : v === "true");
+  const numOrNull = (v) => {
+    if (v === "" || v == null) return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  };
+  const strOrNull = (v) => {
+    if (v === "" || v == null) return null;
+    const t = String(v).trim();
+    return t || null;
+  };
+  const boolOrNull = (v) => {
+    if (v === "" || v == null) return null;
+    if (v === true || v === "true") return true;
+    if (v === false || v === "false") return false;
+    return null;
+  };
+
   return {
-    current_company: str(form.current_company),
-    current_designation: str(form.current_designation),
-    total_experience_months: num(form.total_experience_months),
-    current_ctc: num(form.current_ctc),
-    current_ctc_currency: str(form.current_ctc_currency),
-    expected_ctc_min: num(form.expected_ctc_min),
-    expected_ctc_max: num(form.expected_ctc_max),
-    expected_ctc_currency: str(form.expected_ctc_currency),
-    notice_period_days: form.notice_period_label === "Negotiable" ? undefined : num(form.notice_period_days),
-    notice_period_label: str(form.notice_period_label),
-    current_city: str(form.current_city),
-    current_state: str(form.current_state),
-    current_country: str(form.current_country),
-    current_pincode: str(form.current_pincode),
-    preferred_locations: form.preferred_locations.length ? form.preferred_locations : [],
-    willing_to_relocate: bool(form.willing_to_relocate),
-    work_mode_preference: str(form.work_mode_preference),
-    linkedin_url: str(form.linkedin_url),
-    github_url: str(form.github_url),
-    portfolio_url: str(form.portfolio_url),
-    summary_note: str(form.summary_note),
+    current_company: strOrNull(form.current_company),
+    current_designation: strOrNull(form.current_designation),
+    total_experience_months: numOrNull(form.total_experience_months),
+    current_ctc: numOrNull(form.current_ctc),
+    current_ctc_currency: strOrNull(form.current_ctc_currency) ?? "INR",
+    expected_ctc_min: numOrNull(form.expected_ctc_min),
+    expected_ctc_max: numOrNull(form.expected_ctc_max),
+    expected_ctc_currency: strOrNull(form.expected_ctc_currency) ?? "INR",
+    notice_period_days:
+      form.notice_period_label === "Negotiable" ? null : numOrNull(form.notice_period_days),
+    notice_period_label: strOrNull(form.notice_period_label),
+    current_city: strOrNull(form.current_city),
+    current_state: strOrNull(form.current_state),
+    current_country: strOrNull(form.current_country),
+    current_pincode: strOrNull(form.current_pincode),
+    preferred_locations: Array.isArray(form.preferred_locations) ? form.preferred_locations : [],
+    willing_to_relocate: boolOrNull(form.willing_to_relocate),
+    work_mode_preference: strOrNull(form.work_mode_preference) ?? "any",
+    linkedin_url: strOrNull(form.linkedin_url),
+    github_url: strOrNull(form.github_url),
+    portfolio_url: strOrNull(form.portfolio_url),
+    summary_note: strOrNull(form.summary_note),
   };
 }
