@@ -43,8 +43,25 @@ function StepIcon({ status }) {
       </span>
     );
   }
+  /* Server-side work in flight (e.g. resume parsing). */
   if (status === "in_progress") {
-    return <span aria-hidden className="onboarding-step-icon onboarding-step-icon-progress" />;
+    return (
+      <span
+        aria-hidden
+        className="onboarding-step-icon onboarding-step-icon-progress"
+        title="In progress"
+      />
+    );
+  }
+  /* User-filled but not 100% — not a network load. */
+  if (status === "partial") {
+    return (
+      <span
+        aria-hidden
+        className="onboarding-step-icon onboarding-step-icon-partial"
+        title="Partially complete"
+      />
+    );
   }
   return <span aria-hidden className="onboarding-step-icon onboarding-step-icon-pending" />;
 }

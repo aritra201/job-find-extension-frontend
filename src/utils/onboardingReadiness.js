@@ -86,7 +86,7 @@ export function computeOnboardingReadiness({ resumes, profile, hasAi }) {
       status: profileSectionsComplete
         ? "complete"
         : profileFraction > 0
-          ? "in_progress"
+          ? "partial"
           : "pending",
       stepPercent: Math.round(weights.applyProfile * profileFraction),
       profilePercent: Math.round(profileFraction * 100),
@@ -99,7 +99,7 @@ export function computeOnboardingReadiness({ resumes, profile, hasAi }) {
           section.fraction >= 1
             ? "complete"
             : section.fraction > 0
-              ? "in_progress"
+              ? "partial"
               : "pending",
       })),
     },

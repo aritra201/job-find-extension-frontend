@@ -4814,6 +4814,12 @@ summary {
   animation: onboarding-spin 0.75s linear infinite;
 }
 
+.onboarding-step-icon-partial {
+  border: 2px solid var(--eyebrow-accent);
+  background: color-mix(in srgb, var(--eyebrow-accent) 28%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--panel-bg) 70%, transparent);
+}
+
 @keyframes onboarding-spin {
   to {
     transform: rotate(360deg);
