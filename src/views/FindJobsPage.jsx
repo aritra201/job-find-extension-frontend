@@ -22,6 +22,43 @@ const PLATFORMS = [
   { id: "naukri", label: "Naukri" },
 ];
 
+const MAX_JOBS_MIN = 1;
+const MAX_JOBS_MAX = 20;
+const MAX_JOBS_DEFAULT = 10;
+
+const EXP_YEARS_MIN = 0;
+const EXP_YEARS_MAX = 100;
+
+/** Digits only; strips leading zeros. `null` = ignore change. Zero allowed only when min is 0. */
+function sanitizeIntegerTyping(raw, { allowEmpty, min, max }) {
+  const text = String(raw ?? "");
+  if (text === "") return allowEmpty ? "" : null;
+  if (!/^\d+$/.test(text)) return null;
+  const normalized = text.replace(/^0+/, "") || "0";
+  if (normalized === "0") return min <= 0 ? "0" : null;
+  const n = parseInt(normalized, 10);
+  if (Number.isNaN(n)) return null;
+  if (n < min) return null;
+  if (n > max) return String(max);
+  return String(n);
+}
+
+function normalizeMaxJobsInput(raw) {
+  const trimmed = String(raw ?? "").trim();
+  if (!trimmed) return String(MAX_JOBS_DEFAULT);
+  const n = parseInt(trimmed.replace(/^0+/, "") || "0", 10);
+  if (Number.isNaN(n) || n < MAX_JOBS_MIN) return String(MAX_JOBS_DEFAULT);
+  return String(Math.min(MAX_JOBS_MAX, Math.max(MAX_JOBS_MIN, n)));
+}
+
+function normalizeOptionalExpYears(raw) {
+  const trimmed = String(raw ?? "").trim();
+  if (!trimmed) return "";
+  const n = parseInt(trimmed.replace(/^0+/, "") || "0", 10);
+  if (Number.isNaN(n) || n < EXP_YEARS_MIN) return "";
+  return String(Math.min(EXP_YEARS_MAX, Math.max(EXP_YEARS_MIN, n)));
+}
+
 /** Default «Date posted» when switching boards (Naukri ≠ LinkedIn). */
 const DATE_POSTED_DEFAULT_BY_PLATFORM = {
   linkedin: "24h",
@@ -164,7 +201,7 @@ export function FindJobsPage() {
   const [workMode, setWorkMode] = useState("any");
   const [employmentType, setEmploymentType] = useState("any");
   const [datePosted, setDatePosted] = useState("24h");
-  const [maxJobs, setMaxJobs] = useState("15");
+  const [maxJobs, setMaxJobs] = useState(String(MAX_JOBS_DEFAULT));
   const [findLoading, setFindLoading] = useState(false);
   const [findMessage, setFindMessage] = useState("");
   const [findError, setFindError] = useState("");
@@ -321,6 +358,48 @@ export function FindJobsPage() {
     return () => window.clearInterval(timer);
   }, [readiness.gate, readiness.refresh]);
 
+  function handleMaxJobsChange(event) {
+    const next = sanitizeIntegerTyping(event.target.value, {
+      allowEmpty: true,
+      min: MAX_JOBS_MIN,
+      max: MAX_JOBS_MAX,
+    });
+    if (next === null) return;
+    setMaxJobs(next);
+  }
+
+  function handleMaxJobsBlur() {
+    setMaxJobs((prev) => normalizeMaxJobsInput(prev));
+  }
+
+  function handleExpMinChange(event) {
+    const next = sanitizeIntegerTyping(event.target.value, {
+      allowEmpty: true,
+      min: EXP_YEARS_MIN,
+      max: EXP_YEARS_MAX,
+    });
+    if (next === null) return;
+    setExpMin(next);
+  }
+
+  function handleExpMaxChange(event) {
+    const next = sanitizeIntegerTyping(event.target.value, {
+      allowEmpty: true,
+      min: EXP_YEARS_MIN,
+      max: EXP_YEARS_MAX,
+    });
+    if (next === null) return;
+    setExpMax(next);
+  }
+
+  function handleExpMinBlur() {
+    setExpMin((prev) => normalizeOptionalExpYears(prev));
+  }
+
+  function handleExpMaxBlur() {
+    setExpMax((prev) => normalizeOptionalExpYears(prev));
+  }
+
   async function handleFindJobs(event) {
     event.preventDefault();
     if (!role.trim() || !canSearch) return;
@@ -336,6 +415,19 @@ export function FindJobsPage() {
       return;
     }
 
+    const normExpMin = normalizeOptionalExpYears(expMin);
+    const normExpMax = normalizeOptionalExpYears(expMax);
+    if (
+      !isNaukri &&
+      platformUi.experience &&
+      normExpMin !== "" &&
+      normExpMax !== "" &&
+      Number(normExpMin) > Number(normExpMax)
+    ) {
+      setFindError("Experience minimum cannot be greater than maximum.");
+      return;
+    }
+
     setFindLoading(true);
     setFindMessage("");
     setFindError("");
@@ -345,10 +437,15 @@ export function FindJobsPage() {
         : normalizedCountry || undefined;
       const naukriExpYears =
         isNaukri && naukriExperience !== "" ? parseInt(naukriExperience, 10) : null;
+
       const linkedInStyleMin =
-        !isNaukri && platformUi.experience && expMin !== "" ? parseInt(expMin, 10) : undefined;
+        !isNaukri && platformUi.experience && normExpMin !== ""
+          ? parseInt(normExpMin, 10)
+          : undefined;
       const linkedInStyleMax =
-        !isNaukri && platformUi.experience && expMax !== "" ? parseInt(expMax, 10) : undefined;
+        !isNaukri && platformUi.experience && normExpMax !== ""
+          ? parseInt(normExpMax, 10)
+          : undefined;
 
       const res = await startJobScrapingSearch({
         role: role.trim(),
@@ -371,7 +468,7 @@ export function FindJobsPage() {
         date_posted:
           platformUi.datePosted && datePosted !== "any" ? datePosted : undefined,
         sources: [platform],
-        result_limit: Math.min(50, Math.max(1, parseInt(maxJobs, 10) || 15)),
+        result_limit: Number(normalizeMaxJobsInput(maxJobs)),
         run_name: `${role.trim()} — ${platform} — ${countryForSearch || "any"}`,
       });
       const runId = res.data?.id ?? "?";
@@ -588,11 +685,12 @@ export function FindJobsPage() {
                       aria-label="Minimum years"
                       className="input"
                       disabled={findLoading || !canSearch}
-                      max={20}
-                      min={0}
-                      onChange={(e) => setExpMin(e.target.value)}
+                      inputMode="numeric"
+                      maxLength={3}
+                      onBlur={handleExpMinBlur}
+                      onChange={handleExpMinChange}
                       placeholder="Min"
-                      type="number"
+                      type="text"
                       value={expMin}
                     />
                     <span className="find-exp-sep muted">to</span>
@@ -600,11 +698,12 @@ export function FindJobsPage() {
                       aria-label="Maximum years"
                       className="input"
                       disabled={findLoading || !canSearch}
-                      max={20}
-                      min={0}
-                      onChange={(e) => setExpMax(e.target.value)}
+                      inputMode="numeric"
+                      maxLength={3}
+                      onBlur={handleExpMaxBlur}
+                      onChange={handleExpMaxChange}
                       placeholder="Max"
-                      type="number"
+                      type="text"
                       value={expMax}
                     />
                   </div>
@@ -667,14 +766,17 @@ export function FindJobsPage() {
                 </FindJobsFilterField>
               ) : null}
 
-              <FindJobsFilterField className="find-jobs-filter-field--max-jobs" label="Max jobs (1–50)">
+              <FindJobsFilterField className="find-jobs-filter-field--max-jobs" label="Max jobs (1–20)">
                 <input
+                  aria-valuemax={MAX_JOBS_MAX}
+                  aria-valuemin={MAX_JOBS_MIN}
                   className="input"
                   disabled={findLoading || !canSearch}
-                  max={50}
-                  min={1}
-                  onChange={(e) => setMaxJobs(e.target.value)}
-                  type="number"
+                  inputMode="numeric"
+                  maxLength={2}
+                  onBlur={handleMaxJobsBlur}
+                  onChange={handleMaxJobsChange}
+                  type="text"
                   value={maxJobs}
                 />
               </FindJobsFilterField>
