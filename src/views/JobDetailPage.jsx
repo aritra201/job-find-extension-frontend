@@ -4,8 +4,9 @@ import { getJobById, retryJobStructure, updateJobApplication } from "../api/jobs
 import { JobAnalysisPanel } from "../ui/JobAnalysisPanel";
 import { OutreachPanel } from "../ui/OutreachPanel";
 import { OrganizedJobDescription } from "../ui/OrganizedJobDescription";
-import { StatusPill } from "../ui/StatusPill";
+import { JobStatusPill } from "../ui/JobStatusPill";
 import { formatDateTimeIST, formatJobSourceLabel } from "../utils/format";
+import { isJobScorePipelineBusy } from "../utils/jobMatch";
 
 const JOB_STATUS_POLL_MS = 2800;
 
@@ -25,7 +26,6 @@ export function JobDetailPage() {
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [analysisStatus, setAnalysisStatus] = useState("");
   const [applyBusy, setApplyBusy] = useState(false);
   const [applyMessage, setApplyMessage] = useState("");
   const [structureBusy, setStructureBusy] = useState(false);
@@ -57,14 +57,16 @@ export function JobDetailPage() {
   }, [id]);
 
   useEffect(() => {
-    if (job?.status !== "processing") {
+    const structuring = job?.status === "processing";
+    const matching = isJobScorePipelineBusy(job);
+    if (!structuring && !matching) {
       return undefined;
     }
     const timer = window.setInterval(() => {
       reloadJob();
-    }, JOB_STATUS_POLL_MS);
+    }, matching ? 1600 : JOB_STATUS_POLL_MS);
     return () => window.clearInterval(timer);
-  }, [job?.status, reloadJob]);
+  }, [job?.status, job?.analysis_status, reloadJob]);
 
   if (loading) {
     return <p>Loading job detail...</p>;
@@ -90,7 +92,18 @@ export function JobDetailPage() {
     setError("");
     try {
       await retryJobStructure(job.id);
-      setJob((prev) => (prev ? { ...prev, status: "processing", error_message: null } : prev));
+      setJob((prev) =>
+        prev
+          ? {
+              ...prev,
+              status: "processing",
+              error_message: null,
+              analysis_status: "queued",
+              analysis_fit_score: null,
+              fit_score: null,
+            }
+          : prev,
+      );
       await reloadJob();
     } catch (err) {
       setError(err.message || "Could not queue job structuring");
@@ -194,7 +207,7 @@ export function JobDetailPage() {
           )}
         </p>
         <p>
-          <strong>Status:</strong> <StatusPill value={job.status} />
+          <strong>Status:</strong> <JobStatusPill job={job} />
         </p>
         <p>
           <strong>Applied:</strong> {job.is_applied ? "Yes" : "No"}
@@ -235,16 +248,13 @@ export function JobDetailPage() {
       </article>
 
       <JobAnalysisPanel
+        job={job}
         jobId={job.id}
         jobStatus={job.status}
         onJobUpdated={reloadJob}
-        onAnalysisStatusChange={setAnalysisStatus}
       />
 
-      <OutreachPanel
-        jobId={job.id}
-        analysisStatus={analysisStatus}
-      />
+      <OutreachPanel jobId={job.id} analysisStatus={job.analysis_status ?? ""} />
 
       <article className="card detail-grid detail-grid-json">
         <details>

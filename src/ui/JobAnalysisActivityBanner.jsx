@@ -1,27 +1,11 @@
-import { useEffect, useState } from "react";
-
-const STREAM_LINES = [
-  "Loading your parsed resume…",
-  "Comparing skills to the job description…",
-  "Scoring role fit and experience overlap…",
-  "Building strengths, gaps, and recommendation…",
-];
+import { jobMatchColumnLabel } from "../utils/jobMatch";
 
 export function JobAnalysisActivityBanner({ analyzingJobs = [] }) {
-  const [streamIndex, setStreamIndex] = useState(0);
   const count = analyzingJobs.length;
-
-  useEffect(() => {
-    if (count === 0) return undefined;
-    const timer = window.setInterval(() => {
-      setStreamIndex((n) => (n + 1) % STREAM_LINES.length);
-    }, 2400);
-    return () => window.clearInterval(timer);
-  }, [count]);
-
   if (count === 0) return null;
 
   const primary = analyzingJobs[0];
+  const stageLine = jobMatchColumnLabel(primary) ?? "Processing match pipeline…";
 
   return (
     <article className="jobs-scrape-activity jobs-analysis-activity" role="status" aria-live="polite">
@@ -32,15 +16,18 @@ export function JobAnalysisActivityBanner({ analyzingJobs = [] }) {
             <span className="jobs-scrape-pulse-dot" aria-hidden="true" />
             Live
           </span>
-          <h3 className="jobs-scrape-activity-title">Resume match analysis running</h3>
+          <h3 className="jobs-scrape-activity-title">Embedding &amp; match score</h3>
         </div>
         <p className="jobs-analysis-run-name">
           {primary?.title || `Job #${primary?.id}`}
           {count > 1 ? ` · +${count - 1} more` : ""}
         </p>
-        <p className="jobs-scrape-stream-line" key={streamIndex}>
+        <p className="jobs-scrape-stream-line">
           <span className="jobs-scrape-stream-prefix">Now</span>
-          {STREAM_LINES[streamIndex]}
+          {stageLine}
+        </p>
+        <p className="muted small-meta">
+          Runs after structuring finishes — embed job &amp; resume vectors, then compute fit score.
         </p>
         <div className="jobs-scrape-progress">
           <div className="jobs-scrape-progress-fill" />
