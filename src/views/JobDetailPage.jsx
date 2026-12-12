@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getJobById, retryJobStructure, updateJobApplication } from "../api/jobsApi";
 import { JobAnalysisPanel } from "../ui/JobAnalysisPanel";
-import { OutreachPanel } from "../ui/OutreachPanel";
 import { OrganizedJobDescription } from "../ui/OrganizedJobDescription";
 import { JobStatusPill } from "../ui/JobStatusPill";
 import { formatDateTimeIST, formatJobSourceLabel } from "../utils/format";
@@ -253,8 +252,6 @@ export function JobDetailPage() {
         jobStatus={job.status}
         onJobUpdated={reloadJob}
       />
-
-      <OutreachPanel jobId={job.id} analysisStatus={job.analysis_status ?? ""} />
 
       <article className="card detail-grid detail-grid-json">
         <details>
