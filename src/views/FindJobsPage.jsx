@@ -103,7 +103,7 @@ const PLATFORM_UI = {
     filterHint:
       "Optional filters match LinkedIn’s search: experience level, workplace, employment type, and how recently jobs were posted.",
     experienceHelp:
-      "Years in your career (optional). Example: Min 2 and Max 5 → LinkedIn entry/associate/mid-senior bands. Leave both blank for any level.",
+      "Years in your career (optional). We map your min–max to LinkedIn’s Entry / Associate / Mid-Senior / Director bands (e.g. 2–4 → entry + associate; 5–8 → mid-senior). Leave both blank for any level.",
     rolePlaceholder: "e.g. Node.js Backend Developer",
   },
   indeed: {
