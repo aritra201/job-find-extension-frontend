@@ -15,6 +15,7 @@ import { useActiveJobScraping } from "../hooks/useActiveJobScraping";
 import { JobAnalysisActivityBanner } from "../ui/JobAnalysisActivityBanner";
 import { JobScrapingActivityBanner } from "../ui/JobScrapingActivityBanner";
 import { JobsMatchCell } from "../ui/JobsMatchCell";
+import { jobStructureUserMessage } from "../utils/jobStructureUserMessage";
 import { JOBS_LIST_RETURN_TO_KEY, jobsListReturnPath } from "../utils/jobsListNavigation";
 import { scrollAppToTop } from "../utils/scrollAppToTop";
 
@@ -50,6 +51,8 @@ export function JobsPage({ listMode = "all" }) {
   const scrapingActiveRef = useRef(false);
   const settleFlashRef = useRef(false);
   const prevActiveRunsRef = useRef(0);
+  /** Job ids where the user clicked Structure — toast when row becomes failed. */
+  const structureWatchRef = useRef(new Set());
 
   const markNewJobRows = useCallback((items) => {
     const shouldFlash = scrapingActiveRef.current || settleFlashRef.current;
@@ -184,6 +187,23 @@ export function JobsPage({ listMode = "all" }) {
   }, [loadJobs]);
 
   useEffect(() => {
+    const watch = structureWatchRef.current;
+    if (!watch.size) return;
+
+    for (const job of jobs) {
+      if (!watch.has(job.id)) continue;
+      if (job.status === "failed") {
+        watch.delete(job.id);
+        toast.error(jobStructureUserMessage(job.error_message, job.title), {
+          autoClose: 7000,
+        });
+      } else if (job.status === "ready_for_analysis" && job.parsed_job) {
+        watch.delete(job.id);
+      }
+    }
+  }, [jobs]);
+
+  useEffect(() => {
     if (!anyPipelineBusy) {
       return undefined;
     }
@@ -248,9 +268,12 @@ export function JobsPage({ listMode = "all" }) {
     );
     try {
       await retryJobStructure(jobId);
+      structureWatchRef.current.add(jobId);
       await loadJobs();
     } catch (err) {
-      setError(err.message || "Could not re-queue job processing");
+      const message = err.message || "Could not queue structuring";
+      setError(message);
+      toast.error(message, { autoClose: 6000 });
     } finally {
       setRetryBusyId(null);
     }

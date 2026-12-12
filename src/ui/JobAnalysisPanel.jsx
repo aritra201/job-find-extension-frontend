@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "react-toastify";
 import { getJobAnalysis } from "../api/jobAnalysisApi";
 import { retryJobStructure } from "../api/jobsApi";
 import { JobAnalysisStatusPill } from "./JobAnalysisStatusPill";
@@ -17,8 +18,9 @@ const POLL_MS = 2800;
  * @param {string} props.jobStatus
  * @param {Record<string, unknown>} [props.job] jobs API row (fit score + analysis_status)
  * @param {() => Promise<void>} [props.onJobUpdated] refresh parent job while match runs
+ * @param {() => void} [props.onStructureQueued] parent watches for async structure failure toast
  */
-export function JobAnalysisPanel({ jobId, jobStatus, job, onJobUpdated }) {
+export function JobAnalysisPanel({ jobId, jobStatus, job, onJobUpdated, onStructureQueued }) {
   const [analysis, setAnalysis] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -80,10 +82,13 @@ export function JobAnalysisPanel({ jobId, jobStatus, job, onJobUpdated }) {
     setRetryStructureBusy(true);
     try {
       await retryJobStructure(jobId);
+      onStructureQueued?.();
       await onJobUpdated?.();
       await loadAnalysis();
     } catch (err) {
-      setRetryStructureError(err.message || "Could not re-queue structuring");
+      const message = err.message || "Could not re-queue structuring";
+      setRetryStructureError(message);
+      toast.error(message, { autoClose: 6000 });
     } finally {
       setRetryStructureBusy(false);
     }

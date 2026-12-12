@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "react-toastify";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { getJobById, retryJobStructure, updateJobApplication } from "../api/jobsApi";
 import { JobAnalysisPanel } from "../ui/JobAnalysisPanel";
@@ -10,6 +11,7 @@ import { JobStatusPill } from "../ui/JobStatusPill";
 import { formatDateTimeIST, formatJobSourceLabel } from "../utils/format";
 import { isJobScorePipelineBusy } from "../utils/jobMatch";
 import { resolveJobsListReturnTo } from "../utils/jobsListNavigation";
+import { jobStructureUserMessage } from "../utils/jobStructureUserMessage";
 
 const JOB_STATUS_POLL_MS = 2800;
 
@@ -34,6 +36,7 @@ export function JobDetailPage() {
   const [applyBusy, setApplyBusy] = useState(false);
   const [applyMessage, setApplyMessage] = useState("");
   const [structureBusy, setStructureBusy] = useState(false);
+  const structureWatchRef = useRef(false);
 
   const reloadJob = useCallback(async () => {
     if (!id) return;
@@ -73,6 +76,18 @@ export function JobDetailPage() {
     return () => window.clearInterval(timer);
   }, [job?.status, job?.analysis_status, reloadJob]);
 
+  useEffect(() => {
+    if (!job || !structureWatchRef.current) return;
+    if (job.status === "failed") {
+      structureWatchRef.current = false;
+      toast.error(jobStructureUserMessage(job.error_message, job.title), {
+        autoClose: 7000,
+      });
+    } else if (job.status === "ready_for_analysis" && job.parsed_job) {
+      structureWatchRef.current = false;
+    }
+  }, [job]);
+
   if (loading) {
     return <p>Loading job detail...</p>;
   }
@@ -94,6 +109,7 @@ export function JobDetailPage() {
     setError("");
     try {
       await retryJobStructure(job.id);
+      structureWatchRef.current = true;
       setJob((prev) =>
         prev
           ? {
@@ -108,7 +124,9 @@ export function JobDetailPage() {
       );
       await reloadJob();
     } catch (err) {
-      setError(err.message || "Could not queue job structuring");
+      const message = err.message || "Could not queue job structuring";
+      setError(message);
+      toast.error(message, { autoClose: 6000 });
     } finally {
       setStructureBusy(false);
     }
@@ -251,6 +269,9 @@ export function JobDetailPage() {
         jobId={job.id}
         jobStatus={job.status}
         onJobUpdated={reloadJob}
+        onStructureQueued={() => {
+          structureWatchRef.current = true;
+        }}
       />
 
       {error ? <p className="error-text">{error}</p> : null}
