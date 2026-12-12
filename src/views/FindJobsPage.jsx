@@ -15,6 +15,7 @@ import {
 import { FindJobsInProgressModal } from "../ui/FindJobsInProgressModal";
 import { AiKeyInvalidModal, AiKeySetupModal } from "../ui/AiKeyModals";
 import { StatusPill } from "../ui/StatusPill";
+import { LinkedInExperienceLevelFilter } from "../ui/LinkedInExperienceLevelFilter";
 
 const PLATFORMS = [
   { id: "linkedin", label: "LinkedIn" },
@@ -99,11 +100,12 @@ const PLATFORM_UI = {
     employmentType: true,
     datePosted: true,
     worldwideLocation: true,
+    experienceLinkedInLevelPicker: true,
     filterTitle: "LinkedIn filters",
     filterHint:
       "Optional filters match LinkedIn’s search: experience level, workplace, employment type, and how recently jobs were posted.",
     experienceHelp:
-      "Years in your career (optional). We map your min–max to LinkedIn’s Entry / Associate / Mid-Senior / Director bands (e.g. 2–4 → entry + associate; 5–8 → mid-senior). Leave both blank for any level.",
+      "Same checkboxes as LinkedIn’s Experience level filter (f_E). Pick none for any level, or select one or more (e.g. Entry-level + Associate).",
     rolePlaceholder: "e.g. Node.js Backend Developer",
   },
   indeed: {
@@ -198,6 +200,7 @@ export function FindJobsPage() {
   const [expMin, setExpMin] = useState("");
   const [expMax, setExpMax] = useState("");
   const [naukriExperience, setNaukriExperience] = useState("");
+  const [linkedInExpLevels, setLinkedInExpLevels] = useState([]);
   const [workMode, setWorkMode] = useState("any");
   const [employmentType, setEmploymentType] = useState("any");
   const [datePosted, setDatePosted] = useState("24h");
@@ -233,11 +236,15 @@ export function FindJobsPage() {
     if (id === "naukri") {
       setCountry((prev) => (prev.trim() ? prev : "India"));
     }
-    if (id !== "naukri") {
+    if (id === "linkedin") {
       setNaukriExperience("");
-    } else {
       setExpMin("");
       setExpMax("");
+    } else {
+      setLinkedInExpLevels([]);
+    }
+    if (id !== "naukri") {
+      setNaukriExperience("");
     }
   }
 
@@ -420,6 +427,7 @@ export function FindJobsPage() {
     if (
       !isNaukri &&
       platformUi.experience &&
+      !platformUi.experienceLinkedInLevelPicker &&
       normExpMin !== "" &&
       normExpMax !== "" &&
       Number(normExpMin) > Number(normExpMax)
@@ -439,12 +447,22 @@ export function FindJobsPage() {
         isNaukri && naukriExperience !== "" ? parseInt(naukriExperience, 10) : null;
 
       const linkedInStyleMin =
-        !isNaukri && platformUi.experience && normExpMin !== ""
+        !isNaukri &&
+        platformUi.experience &&
+        !platformUi.experienceLinkedInLevelPicker &&
+        normExpMin !== ""
           ? parseInt(normExpMin, 10)
           : undefined;
       const linkedInStyleMax =
-        !isNaukri && platformUi.experience && normExpMax !== ""
+        !isNaukri &&
+        platformUi.experience &&
+        !platformUi.experienceLinkedInLevelPicker &&
+        normExpMax !== ""
           ? parseInt(normExpMax, 10)
+          : undefined;
+      const linkedInLevels =
+        platform === "linkedin" && linkedInExpLevels.length
+          ? linkedInExpLevels.map((c) => parseInt(c, 10)).filter((n) => !Number.isNaN(n))
           : undefined;
 
       const res = await startJobScrapingSearch({
@@ -459,6 +477,7 @@ export function FindJobsPage() {
           naukriExpYears != null && !Number.isNaN(naukriExpYears)
             ? naukriExpYears
             : linkedInStyleMax,
+        linkedin_experience_levels: linkedInLevels?.length ? linkedInLevels : undefined,
         work_mode:
           platformUi.workMode && workMode !== "any" ? workMode : undefined,
         employment_type:
@@ -672,13 +691,22 @@ export function FindJobsPage() {
                   </select>
                 </FindJobsFilterField>
               ) : null}
-              {platformUi.experience && !platformUi.experienceNaukriDropdown ? (
+              {platformUi.experience && platformUi.experienceLinkedInLevelPicker ? (
+                <FindJobsFilterField help={platformUi.experienceHelp} label="Experience level">
+                  <LinkedInExperienceLevelFilter
+                    disabled={findLoading || !canSearch}
+                    onChange={setLinkedInExpLevels}
+                    value={linkedInExpLevels}
+                  />
+                </FindJobsFilterField>
+              ) : null}
+              {platformUi.experience &&
+              !platformUi.experienceNaukriDropdown &&
+              !platformUi.experienceLinkedInLevelPicker ? (
                 <FindJobsFilterField
                   className="find-jobs-filter-field--experience-range"
                   help={platformUi.experienceHelp}
-                  label={
-                    platform === "linkedin" ? "Experience (years → level)" : "Experience (years)"
-                  }
+                  label="Experience (years)"
                 >
                   <div className="find-exp-row">
                     <input

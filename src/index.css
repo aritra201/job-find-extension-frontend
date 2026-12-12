@@ -4045,6 +4045,104 @@ summary {
   max-width: 100%;
 }
 
+.linkedin-exp-filter {
+  position: relative;
+  width: 100%;
+}
+
+.linkedin-exp-filter-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink-800);
+}
+
+.linkedin-exp-filter-trigger:disabled {
+  cursor: not-allowed;
+}
+
+.linkedin-exp-filter-trigger-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.linkedin-exp-filter-caret {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+
+.linkedin-exp-filter-panel {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  right: 0;
+  min-width: min(100%, 17rem);
+  padding: 0.65rem 0.7rem 0.7rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line-soft);
+  background: var(--modal-solid-bg, var(--card-bg));
+  box-shadow: var(--shadow-soft, 0 12px 32px rgba(0, 0, 0, 0.12));
+}
+
+.linkedin-exp-filter-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+  max-height: 14rem;
+  overflow-y: auto;
+}
+
+.linkedin-exp-filter-option {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.35rem;
+  border-radius: 0.45rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--ink-800);
+  cursor: pointer;
+}
+
+.linkedin-exp-filter-option:hover {
+  background: var(--btn-ghost-bg-hover);
+}
+
+.linkedin-exp-filter-option input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  accent-color: var(--control-focus-border, #138cb2);
+}
+
+.linkedin-exp-filter-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line-soft);
+}
+
+.linkedin-exp-filter-done {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.88rem;
+}
+
 .find-platform-row {
   display: flex;
   flex-wrap: wrap;
