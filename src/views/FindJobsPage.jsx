@@ -24,7 +24,7 @@ const PLATFORMS = [
 ];
 
 const MAX_JOBS_MIN = 1;
-const MAX_JOBS_MAX = 20;
+const MAX_JOBS_MAX = 30;
 const MAX_JOBS_DEFAULT = 10;
 
 const EXP_YEARS_MIN = 0;
@@ -794,7 +794,7 @@ export function FindJobsPage() {
                 </FindJobsFilterField>
               ) : null}
 
-              <FindJobsFilterField className="find-jobs-filter-field--max-jobs" label="Max jobs (1–20)">
+              <FindJobsFilterField className="find-jobs-filter-field--max-jobs" label="Max jobs (1–30)">
                 <input
                   aria-valuemax={MAX_JOBS_MAX}
                   aria-valuemin={MAX_JOBS_MIN}
