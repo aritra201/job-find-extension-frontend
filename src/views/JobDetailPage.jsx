@@ -253,22 +253,6 @@ export function JobDetailPage() {
         onJobUpdated={reloadJob}
       />
 
-      <article className="card detail-grid detail-grid-json">
-        <details>
-          <summary>Structured JSON (parsed_job)</summary>
-          <pre className="code-block">
-            {JSON.stringify(job.parsed_job, null, 2)}
-          </pre>
-        </details>
-        <details>
-          <summary>Raw payload JSON</summary>
-          <pre className="code-block">{JSON.stringify(job.raw_payload, null, 2)}</pre>
-        </details>
-        <details>
-          <summary>Extracted metadata JSON</summary>
-          <pre className="code-block">{JSON.stringify(job.extracted_metadata, null, 2)}</pre>
-        </details>
-      </article>
       {error ? <p className="error-text">{error}</p> : null}
       <Link
         className="button-link"

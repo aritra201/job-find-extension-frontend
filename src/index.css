@@ -3222,14 +3222,6 @@ summary {
   grid-column: 1 / -1;
 }
 
-.detail-grid-json {
-  gap: 0.72rem;
-}
-
-.code-block {
-  line-height: 1.45;
-}
-
 .modal-card-wide {
   border-radius: 1.05rem;
 }
