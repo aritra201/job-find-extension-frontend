@@ -229,7 +229,8 @@ export function OrganizedJobDescription({ job }) {
       {showRawFallback ? (
         <section className="job-desc-block">
           <p className="muted job-desc-fallback-hint">
-            Not structured yet. Use <strong>Structure job desc</strong> above for a
+            Not structured yet. Use the structure button above (
+            <strong>Structure Desc</strong> or <strong>Retry Structure Desc</strong>) for a
             formatted view and match score.
           </p>
           <pre className="code-block job-desc-fallback">{job.description}</pre>

@@ -1,3 +1,32 @@
+/** @param {Record<string, unknown> | null | undefined} job */
+export function jobLifecycleStatus(job) {
+  const raw = job?.status;
+  return typeof raw === "string" ? raw.trim().toLowerCase() : "";
+}
+
+/** Show Structure / Retry Structure Desc (saved jobs list + job detail). */
+export function canRunJobStructure(job) {
+  if (!job) return false;
+  if (job.parsed_job || jobLifecycleStatus(job) === "processing") return false;
+  const st = jobLifecycleStatus(job);
+  return st === "failed" || st === "captured";
+}
+
+/** Structuring failed (`status: failed`, no `parsed_job`) — use retry button copy. */
+export function isStructureDescRetry(job) {
+  if (!job || job.parsed_job) return false;
+  return jobLifecycleStatus(job) === "failed";
+}
+
+/** @param {Record<string, unknown> | null | undefined} job */
+export function structureJobButtonLabel(job, options = {}) {
+  const busy = Boolean(options.busy);
+  if (busy) {
+    return options.busyLabel || "Queueing…";
+  }
+  return isStructureDescRetry(job) ? "Retry Structure Desc" : "Structure Desc";
+}
+
 /** Maps stored structure errors to short toast copy. */
 export function jobStructureUserMessage(raw, jobTitle) {
   const msg = typeof raw === "string" ? raw.trim() : "";

@@ -977,7 +977,7 @@ label {
 
 .table.table-jobs .jobs-th-actions,
 .table.table-jobs .jobs-col-actions {
-  width: 8.25rem;
+  width: 9.75rem;
   vertical-align: middle;
   padding-right: 0.7rem;
   padding-left: 0.2rem;
@@ -1023,7 +1023,11 @@ label {
   font-size: 0.74rem;
   padding: 0.34rem 0.5rem;
   line-height: 1.25;
-  white-space: nowrap;
+}
+
+.jobs-table-structure-btn {
+  white-space: normal;
+  hyphens: none;
 }
 
 .jobs-table-apply-btn--mark {

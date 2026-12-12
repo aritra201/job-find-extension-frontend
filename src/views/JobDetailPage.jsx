@@ -11,15 +11,14 @@ import { JobStatusPill } from "../ui/JobStatusPill";
 import { formatDateTimeIST, formatJobSourceLabel } from "../utils/format";
 import { isJobScorePipelineBusy } from "../utils/jobMatch";
 import { resolveJobsListReturnTo } from "../utils/jobsListNavigation";
-import { jobStructureUserMessage } from "../utils/jobStructureUserMessage";
+import {
+  canRunJobStructure,
+  jobStructureUserMessage,
+  jobLifecycleStatus,
+  structureJobButtonLabel,
+} from "../utils/jobStructureUserMessage";
 
 const JOB_STATUS_POLL_MS = 2800;
-
-function canStructureJob(job) {
-  if (!job) return false;
-  if (job.parsed_job || job.status === "processing") return false;
-  return job.status === "failed" || job.status === "captured";
-}
 
 function formatValue(value) {
   if (value === null || value === undefined || value === "") return "N/A";
@@ -78,12 +77,12 @@ export function JobDetailPage() {
 
   useEffect(() => {
     if (!job || !structureWatchRef.current) return;
-    if (job.status === "failed") {
+    if (jobLifecycleStatus(job) === "failed") {
       structureWatchRef.current = false;
       toast.error(jobStructureUserMessage(job.error_message, job.title), {
         autoClose: 7000,
       });
-    } else if (job.status === "ready_for_analysis" && job.parsed_job) {
+    } else if (jobLifecycleStatus(job) === "ready_for_analysis" && job.parsed_job) {
       structureWatchRef.current = false;
     }
   }, [job]);
@@ -104,7 +103,7 @@ export function JobDetailPage() {
   }
 
   async function handleStructureJob() {
-    if (!job?.id || structureBusy || !canStructureJob(job)) return;
+    if (!job?.id || structureBusy || !canRunJobStructure(job)) return;
     setStructureBusy(true);
     setError("");
     try {
@@ -249,14 +248,14 @@ export function JobDetailPage() {
         <div className="job-detail-description-head">
           <h3 className="job-detail-description-title">{jobDescriptionCardTitle(job)}</h3>
           <div className="job-detail-description-actions">
-            {canStructureJob(job) ? (
+            {canRunJobStructure(job) ? (
               <button
                 className="primary-btn jobs-table-structure-btn"
                 disabled={structureBusy}
                 onClick={handleStructureJob}
                 type="button"
               >
-                {structureBusy ? "Queueing…" : "Structure job desc"}
+                {structureJobButtonLabel(job, { busy: structureBusy })}
               </button>
             ) : null}
           </div>

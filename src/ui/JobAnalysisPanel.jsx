@@ -9,6 +9,11 @@ import {
   jobFitScore,
   jobMatchColumnLabel,
 } from "../utils/jobMatch";
+import {
+  canRunJobStructure,
+  isStructureDescRetry,
+  structureJobButtonLabel,
+} from "../utils/jobStructureUserMessage";
 
 const POLL_MS = 2800;
 
@@ -157,7 +162,8 @@ export function JobAnalysisPanel({ jobId, jobStatus, job, onJobUpdated, onStruct
         </div>
       ) : null}
 
-      {jobStatus === "failed" ? (
+      {canRunJobStructure(job ?? { status: jobStatus }) &&
+      isStructureDescRetry(job ?? { status: jobStatus }) ? (
         <div className="job-analysis-retry">
           <p className="muted small-meta">
             Structuring failed. Re-queue processing after fixing API keys or network issues.
@@ -168,7 +174,9 @@ export function JobAnalysisPanel({ jobId, jobStatus, job, onJobUpdated, onStruct
             disabled={retryStructureBusy}
             onClick={handleManualProcessJob}
           >
-            {retryStructureBusy ? "Queueing…" : "Manual process job"}
+            {structureJobButtonLabel(job ?? { status: jobStatus }, {
+              busy: retryStructureBusy,
+            })}
           </button>
           {retryStructureError ? (
             <p className="error-text">{retryStructureError}</p>

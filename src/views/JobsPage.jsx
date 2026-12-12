@@ -15,7 +15,12 @@ import { useActiveJobScraping } from "../hooks/useActiveJobScraping";
 import { JobAnalysisActivityBanner } from "../ui/JobAnalysisActivityBanner";
 import { JobScrapingActivityBanner } from "../ui/JobScrapingActivityBanner";
 import { JobsMatchCell } from "../ui/JobsMatchCell";
-import { jobStructureUserMessage } from "../utils/jobStructureUserMessage";
+import {
+  canRunJobStructure,
+  jobStructureUserMessage,
+  jobLifecycleStatus,
+  structureJobButtonLabel,
+} from "../utils/jobStructureUserMessage";
 import { JOBS_LIST_RETURN_TO_KEY, jobsListReturnPath } from "../utils/jobsListNavigation";
 import { scrollAppToTop } from "../utils/scrollAppToTop";
 
@@ -192,12 +197,12 @@ export function JobsPage({ listMode = "all" }) {
 
     for (const job of jobs) {
       if (!watch.has(job.id)) continue;
-      if (job.status === "failed") {
+      if (jobLifecycleStatus(job) === "failed") {
         watch.delete(job.id);
         toast.error(jobStructureUserMessage(job.error_message, job.title), {
           autoClose: 7000,
         });
-      } else if (job.status === "ready_for_analysis" && job.parsed_job) {
+      } else if (jobLifecycleStatus(job) === "ready_for_analysis" && job.parsed_job) {
         watch.delete(job.id);
       }
     }
@@ -277,11 +282,6 @@ export function JobsPage({ listMode = "all" }) {
     } finally {
       setRetryBusyId(null);
     }
-  }
-
-  function canStructureJob(job) {
-    if (job.parsed_job || job.status === "processing") return false;
-    return job.status === "failed" || job.status === "captured";
   }
 
   function mergeApplicationPatch(job, patch) {
@@ -486,14 +486,16 @@ export function JobsPage({ listMode = "all" }) {
                                 ? "Unmark applied"
                                 : "Mark as applied"}
                           </button>
-                          {!isAppliedMode && canStructureJob(job) ? (
+                          {!isAppliedMode && canRunJobStructure(job) ? (
                             <button
                               className="primary-btn jobs-table-structure-btn"
                               disabled={retryBusyId === job.id || loading}
                               onClick={() => handleManualProcess(job.id)}
                               type="button"
                             >
-                              {retryBusyId === job.id ? "Queueing…" : "Structure"}
+                              {structureJobButtonLabel(job, {
+                                busy: retryBusyId === job.id,
+                              })}
                             </button>
                           ) : null}
                           <Link
