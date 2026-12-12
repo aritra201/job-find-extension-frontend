@@ -1090,6 +1090,22 @@ label {
   gap: 1.25rem;
 }
 
+.job-desc-structuring-note {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(99, 72, 192, 0.22);
+  background: rgba(140, 120, 255, 0.08);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.job-desc-fallback-hint {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
 .job-desc-page-title {
   margin: 0 0 0.25rem;
   font-size: 1.35rem;

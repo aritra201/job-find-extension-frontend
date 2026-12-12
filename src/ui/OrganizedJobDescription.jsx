@@ -90,6 +90,29 @@ function hasSemanticBody(p) {
   );
 }
 
+export function jobHasStructuredDescription(job) {
+  const p =
+    job?.parsed_job && typeof job.parsed_job === "object" ? job.parsed_job : null;
+  if (!p) return false;
+  const mirror = safeArr(p.description_sections);
+  const hasSummary = p.summary != null && String(p.summary).trim() !== "";
+  const hasSkills = safeArr(p.skills).length > 0;
+  return (
+    hasSummary ||
+    hasSemanticBody(p) ||
+    mirror.length > 0 ||
+    hasSkills
+  );
+}
+
+/** Card heading on job detail — avoids showing "Description" before structure exists. */
+export function jobDescriptionCardTitle(job) {
+  if (!job) return "Description";
+  if (jobHasStructuredDescription(job)) return "Description";
+  if (job.status === "processing") return "Structuring…";
+  return "Raw Scraped Description";
+}
+
 /**
  * Renders AI-structured job copy (parsed_job) like a polished careers page.
  * Prefers description_sections (mirror of the posting) when present; otherwise uses semantic fields.
@@ -102,8 +125,11 @@ export function OrganizedJobDescription({ job }) {
   const hasSemantic = hasSemanticBody(p);
   const hasSummary = p?.summary != null && String(p.summary).trim() !== "";
   const hasSkills = safeArr(p?.skills).length > 0;
-  const hasStructured =
-    p && (hasSummary || hasSemantic || hasMirror || hasSkills);
+  const hasStructured = jobHasStructuredDescription(job);
+
+  const isStructuring = job?.status === "processing" && !hasStructured;
+  const showRawFallback =
+    !hasStructured && !isStructuring && job?.description;
 
   const companyLabel = job?.company_name || "the company";
 
@@ -113,15 +139,15 @@ export function OrganizedJobDescription({ job }) {
         <p className="error-text">Processing error: {job.error_message}</p>
       ) : null}
 
-      {(job?.status === "captured" || job?.status === "processing") &&
-      !hasStructured ? (
-        <p className="muted">Structured description is processing...</p>
+      {isStructuring ? (
+        <p className="muted job-desc-structuring-note" role="status" aria-live="polite">
+          Structuring the posting into sections… This page updates automatically when it
+          finishes.
+        </p>
       ) : null}
 
       {hasStructured ? (
         <>
-          <h3 className="job-desc-page-title">Full job description</h3>
-
           {hasSummary ? (
             <section className="job-desc-block">
               <h4 className="job-desc-heading">Summary</h4>
@@ -200,14 +226,17 @@ export function OrganizedJobDescription({ job }) {
         </>
       ) : null}
 
-      {!hasStructured && job?.description ? (
+      {showRawFallback ? (
         <section className="job-desc-block">
-          <h4 className="job-desc-heading">Description</h4>
+          <p className="muted job-desc-fallback-hint">
+            Not structured yet. Use <strong>Structure job desc</strong> above for a
+            formatted view and match score.
+          </p>
           <pre className="code-block job-desc-fallback">{job.description}</pre>
         </section>
       ) : hasStructured && job?.description ? (
         <details className="job-desc-raw">
-          <summary>Original posting text</summary>
+          <summary>Raw Scraped Description</summary>
           <pre className="code-block">{job.description}</pre>
         </details>
       ) : null}

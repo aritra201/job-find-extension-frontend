@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { getAppliedJobs, getJobs, retryJobStructure, updateJobApplication } from "../api/jobsApi";
 import {
@@ -15,12 +15,15 @@ import { useActiveJobScraping } from "../hooks/useActiveJobScraping";
 import { JobAnalysisActivityBanner } from "../ui/JobAnalysisActivityBanner";
 import { JobScrapingActivityBanner } from "../ui/JobScrapingActivityBanner";
 import { JobsMatchCell } from "../ui/JobsMatchCell";
+import { JOBS_LIST_RETURN_TO_KEY, jobsListReturnPath } from "../utils/jobsListNavigation";
 import { scrollAppToTop } from "../utils/scrollAppToTop";
 
 const PAGE_LIMIT = 10;
 const JOB_STATUS_POLL_MS = 2800;
 export function JobsPage({ listMode = "all" }) {
   const isAppliedMode = listMode === "applied";
+  const location = useLocation();
+  const jobsListReturnTo = jobsListReturnPath(location);
   const [searchParams, setSearchParams] = useSearchParams();
   const initialPage = Math.max(1, Number(searchParams.get("page")) || 1);
   const initialQuery = searchParams.get("q") || "";
@@ -470,7 +473,11 @@ export function JobsPage({ listMode = "all" }) {
                               {retryBusyId === job.id ? "Queueing…" : "Structure"}
                             </button>
                           ) : null}
-                          <Link className="text-btn action-open-btn" to={`/app/jobs/${job.id}`}>
+                          <Link
+                            className="text-btn action-open-btn"
+                            state={{ [JOBS_LIST_RETURN_TO_KEY]: jobsListReturnTo }}
+                            to={`/app/jobs/${job.id}`}
+                          >
                             Open
                           </Link>
                         </div>

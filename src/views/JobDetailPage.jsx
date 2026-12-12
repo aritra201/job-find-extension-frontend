@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { getJobById, retryJobStructure, updateJobApplication } from "../api/jobsApi";
 import { JobAnalysisPanel } from "../ui/JobAnalysisPanel";
-import { OrganizedJobDescription } from "../ui/OrganizedJobDescription";
+import {
+  jobDescriptionCardTitle,
+  OrganizedJobDescription,
+} from "../ui/OrganizedJobDescription";
 import { JobStatusPill } from "../ui/JobStatusPill";
 import { formatDateTimeIST, formatJobSourceLabel } from "../utils/format";
 import { isJobScorePipelineBusy } from "../utils/jobMatch";
+import { resolveJobsListReturnTo } from "../utils/jobsListNavigation";
 
 const JOB_STATUS_POLL_MS = 2800;
 
@@ -22,6 +26,8 @@ function formatValue(value) {
 
 export function JobDetailPage() {
   const { id } = useParams();
+  const location = useLocation();
+  const backToJobsList = resolveJobsListReturnTo(location);
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -75,10 +81,7 @@ export function JobDetailPage() {
     return (
       <section className="section-stack">
         <p className="error-text">{error || "Job not found"}</p>
-        <Link
-          className="button-link"
-          to="/app/jobs"
-        >
+        <Link className="button-link" to={backToJobsList}>
           Back to jobs
         </Link>
       </section>
@@ -226,7 +229,7 @@ export function JobDetailPage() {
 
       <article className="card job-detail-description-card">
         <div className="job-detail-description-head">
-          <h3 className="job-detail-description-title">Description</h3>
+          <h3 className="job-detail-description-title">{jobDescriptionCardTitle(job)}</h3>
           <div className="job-detail-description-actions">
             {canStructureJob(job) ? (
               <button
@@ -237,9 +240,6 @@ export function JobDetailPage() {
               >
                 {structureBusy ? "Queueing…" : "Structure job desc"}
               </button>
-            ) : null}
-            {job.status === "processing" && !job.parsed_job ? (
-              <span className="muted job-detail-structuring-hint">Structuring in progress…</span>
             ) : null}
           </div>
         </div>
@@ -254,10 +254,7 @@ export function JobDetailPage() {
       />
 
       {error ? <p className="error-text">{error}</p> : null}
-      <Link
-        className="button-link"
-        to="/app/jobs"
-      >
+      <Link className="button-link" to={backToJobsList}>
         Back to jobs
       </Link>
     </section>
