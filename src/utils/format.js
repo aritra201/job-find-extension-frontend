@@ -44,12 +44,15 @@ export function formatJobSourceLabel(value) {
 
 export function formatJobStatusLabel(value) {
   if (value === null || value === undefined || value === "") return "Unknown";
+  if (value === "structured") return "Structured";
+  if (value === "analysis_failed") return "Failed Analysis";
   return toTitleLabel(value);
 }
 
 export function formatJobAnalysisStatusLabel(value) {
   if (value === null || value === undefined || value === "") return "Unknown";
   if (value === "completed") return "Complete";
+  if (value === "failed") return "Failed Analysis";
   return toTitleLabel(value);
 }
 
@@ -65,6 +68,22 @@ export function formatDateTimeIST(value) {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
+    hour12: true,
+  }).format(date);
+}
+
+/** Compact single-line timestamp for dense tables (no seconds). */
+export function formatDateTimeTableIST(value) {
+  if (value === null || value === undefined || value === "") return "N/A";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "N/A";
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
     hour12: true,
   }).format(date);
 }

@@ -44,6 +44,9 @@
  * @property {string} description
  * @property {string} source_platform
  * @property {string} status
+ * @property {number | null} [fit_score]
+ * @property {string | null} [analysis_status]
+ * @property {number | null} [analysis_fit_score]
  * @property {string | null} location
  * @property {string | null} source_url
  * @property {string[] | null} skills
