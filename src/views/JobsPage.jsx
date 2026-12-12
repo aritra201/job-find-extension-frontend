@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
+import { reanalyzeJob } from "../api/jobAnalysisApi";
 import { getAppliedJobs, getJobs, retryJobStructure, updateJobApplication } from "../api/jobsApi";
 import {
   isJobMatchPipelineBusy,
@@ -21,6 +22,11 @@ import {
   jobLifecycleStatus,
   structureJobButtonLabel,
 } from "../utils/jobStructureUserMessage";
+import {
+  isJobAnalysisRetryable,
+  jobAnalysisUserMessage,
+  retryAnalysisButtonLabel,
+} from "../utils/jobAnalysisUserMessage";
 import { JOBS_LIST_RETURN_TO_KEY, jobsListReturnPath } from "../utils/jobsListNavigation";
 import { scrollAppToTop } from "../utils/scrollAppToTop";
 
@@ -49,6 +55,7 @@ export function JobsPage({ listMode = "all" }) {
     total_pages: 1,
   });
   const [retryBusyId, setRetryBusyId] = useState(null);
+  const [analysisRetryBusyId, setAnalysisRetryBusyId] = useState(null);
   const [applyBusyId, setApplyBusyId] = useState(null);
   const [streamHighlightIds, setStreamHighlightIds] = useState(() => new Set());
 
@@ -58,6 +65,7 @@ export function JobsPage({ listMode = "all" }) {
   const prevActiveRunsRef = useRef(0);
   /** Job ids where the user clicked Structure — toast when row becomes failed. */
   const structureWatchRef = useRef(new Set());
+  const prevAnalysisStatusRef = useRef(new Map());
 
   const markNewJobRows = useCallback((items) => {
     const shouldFlash = scrapingActiveRef.current || settleFlashRef.current;
@@ -192,6 +200,23 @@ export function JobsPage({ listMode = "all" }) {
   }, [loadJobs]);
 
   useEffect(() => {
+    for (const job of jobs) {
+      const prev = prevAnalysisStatusRef.current.get(job.id);
+      const cur =
+        typeof job.analysis_status === "string" ? job.analysis_status : null;
+      if ((prev === "queued" || prev === "processing") && cur === "failed") {
+        toast.error(
+          jobAnalysisUserMessage(job.analysis_error_message, job.title),
+          { autoClose: 8000 },
+        );
+      }
+      if (cur) {
+        prevAnalysisStatusRef.current.set(job.id, cur);
+      }
+    }
+  }, [jobs]);
+
+  useEffect(() => {
     const watch = structureWatchRef.current;
     if (!watch.size) return;
 
@@ -281,6 +306,34 @@ export function JobsPage({ listMode = "all" }) {
       toast.error(message, { autoClose: 6000 });
     } finally {
       setRetryBusyId(null);
+    }
+  }
+
+  async function handleRetryAnalysis(jobId) {
+    setAnalysisRetryBusyId(jobId);
+    setError("");
+    setJobs((prev) =>
+      prev.map((row) =>
+        row.id === jobId
+          ? {
+              ...row,
+              analysis_status: "queued",
+              analysis_error_message: null,
+              analysis_fit_score: null,
+              fit_score: null,
+            }
+          : row,
+      ),
+    );
+    try {
+      await reanalyzeJob(jobId);
+      await loadJobs();
+    } catch (err) {
+      const message = err.message || "Could not retry resume match";
+      setError(message);
+      toast.error(message, { autoClose: 6000 });
+    } finally {
+      setAnalysisRetryBusyId(null);
     }
   }
 
@@ -495,6 +548,18 @@ export function JobsPage({ listMode = "all" }) {
                             >
                               {structureJobButtonLabel(job, {
                                 busy: retryBusyId === job.id,
+                              })}
+                            </button>
+                          ) : null}
+                          {!isAppliedMode && isJobAnalysisRetryable(job) ? (
+                            <button
+                              className="primary-btn jobs-table-analysis-retry-btn"
+                              disabled={analysisRetryBusyId === job.id || loading}
+                              onClick={() => handleRetryAnalysis(job.id)}
+                              type="button"
+                            >
+                              {retryAnalysisButtonLabel({
+                                busy: analysisRetryBusyId === job.id,
                               })}
                             </button>
                           ) : null}

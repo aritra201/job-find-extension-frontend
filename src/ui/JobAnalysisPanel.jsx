@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
-import { getJobAnalysis } from "../api/jobAnalysisApi";
+import { getJobAnalysis, reanalyzeJob } from "../api/jobAnalysisApi";
 import { retryJobStructure } from "../api/jobsApi";
 import { JobAnalysisStatusPill } from "./JobAnalysisStatusPill";
 import { formatDateTimeIST } from "../utils/format";
@@ -9,6 +9,10 @@ import {
   jobFitScore,
   jobMatchColumnLabel,
 } from "../utils/jobMatch";
+import {
+  isJobAnalysisRetryable,
+  retryAnalysisButtonLabel,
+} from "../utils/jobAnalysisUserMessage";
 import {
   canRunJobStructure,
   isStructureDescRetry,
@@ -31,6 +35,8 @@ export function JobAnalysisPanel({ jobId, jobStatus, job, onJobUpdated, onStruct
   const [loading, setLoading] = useState(true);
   const [retryStructureBusy, setRetryStructureBusy] = useState(false);
   const [retryStructureError, setRetryStructureError] = useState("");
+  const [retryAnalysisBusy, setRetryAnalysisBusy] = useState(false);
+  const [retryAnalysisError, setRetryAnalysisError] = useState("");
   const prevStatusRef = useRef(null);
 
   const analysisStatus =
@@ -81,6 +87,22 @@ export function JobAnalysisPanel({ jobId, jobStatus, job, onJobUpdated, onStruct
     }, POLL_MS);
     return () => window.clearInterval(id);
   }, [analysisStatus, analysis?.status, pipelineBusy, loadAnalysis, onJobUpdated]);
+
+  async function handleRetryAnalysis() {
+    setRetryAnalysisError("");
+    setRetryAnalysisBusy(true);
+    try {
+      await reanalyzeJob(jobId);
+      await onJobUpdated?.();
+      await loadAnalysis();
+    } catch (err) {
+      const message = err.message || "Could not retry resume match";
+      setRetryAnalysisError(message);
+      toast.error(message, { autoClose: 6000 });
+    } finally {
+      setRetryAnalysisBusy(false);
+    }
+  }
 
   async function handleManualProcessJob() {
     setRetryStructureError("");
@@ -156,8 +178,10 @@ export function JobAnalysisPanel({ jobId, jobStatus, job, onJobUpdated, onStruct
             </p>
           ) : null}
           {(analysis?.status === "failed" || job?.analysis_status === "failed") &&
-          analysis?.error_message ? (
-            <p className="error-text">{analysis.error_message}</p>
+          (analysis?.error_message || job?.analysis_error_message) ? (
+            <p className="error-text">
+              {analysis?.error_message || job?.analysis_error_message}
+            </p>
           ) : null}
         </div>
       ) : null}
@@ -180,6 +204,25 @@ export function JobAnalysisPanel({ jobId, jobStatus, job, onJobUpdated, onStruct
           </button>
           {retryStructureError ? (
             <p className="error-text">{retryStructureError}</p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {isJobAnalysisRetryable(job) ? (
+        <div className="job-analysis-retry">
+          <p className="muted small-meta">
+            Resume match failed after retries. Fix API keys or quota, then retry.
+          </p>
+          <button
+            className="primary-btn jobs-table-analysis-retry-btn"
+            type="button"
+            disabled={retryAnalysisBusy}
+            onClick={handleRetryAnalysis}
+          >
+            {retryAnalysisButtonLabel({ busy: retryAnalysisBusy })}
+          </button>
+          {retryAnalysisError ? (
+            <p className="error-text">{retryAnalysisError}</p>
           ) : null}
         </div>
       ) : null}

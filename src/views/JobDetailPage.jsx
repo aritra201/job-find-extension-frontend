@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { Link, useLocation, useParams } from "react-router-dom";
+import { reanalyzeJob } from "../api/jobAnalysisApi";
 import { getJobById, retryJobStructure, updateJobApplication } from "../api/jobsApi";
 import { JobAnalysisPanel } from "../ui/JobAnalysisPanel";
 import {
@@ -11,6 +12,11 @@ import { JobStatusPill } from "../ui/JobStatusPill";
 import { formatDateTimeIST, formatJobSourceLabel } from "../utils/format";
 import { isJobScorePipelineBusy } from "../utils/jobMatch";
 import { resolveJobsListReturnTo } from "../utils/jobsListNavigation";
+import {
+  isJobAnalysisRetryable,
+  jobAnalysisUserMessage,
+  retryAnalysisButtonLabel,
+} from "../utils/jobAnalysisUserMessage";
 import {
   canRunJobStructure,
   jobStructureUserMessage,
@@ -35,7 +41,9 @@ export function JobDetailPage() {
   const [applyBusy, setApplyBusy] = useState(false);
   const [applyMessage, setApplyMessage] = useState("");
   const [structureBusy, setStructureBusy] = useState(false);
+  const [analysisRetryBusy, setAnalysisRetryBusy] = useState(false);
   const structureWatchRef = useRef(false);
+  const prevAnalysisStatusRef = useRef(null);
 
   const reloadJob = useCallback(async () => {
     if (!id) return;
@@ -87,6 +95,20 @@ export function JobDetailPage() {
     }
   }, [job]);
 
+  useEffect(() => {
+    if (!job) return;
+    const cur =
+      typeof job.analysis_status === "string" ? job.analysis_status : null;
+    const prev = prevAnalysisStatusRef.current;
+    if ((prev === "queued" || prev === "processing") && cur === "failed") {
+      toast.error(
+        jobAnalysisUserMessage(job.analysis_error_message, job.title),
+        { autoClose: 8000 },
+      );
+    }
+    prevAnalysisStatusRef.current = cur;
+  }, [job]);
+
   if (loading) {
     return <p>Loading job detail...</p>;
   }
@@ -128,6 +150,33 @@ export function JobDetailPage() {
       toast.error(message, { autoClose: 6000 });
     } finally {
       setStructureBusy(false);
+    }
+  }
+
+  async function handleRetryAnalysis() {
+    if (!job?.id || analysisRetryBusy || !isJobAnalysisRetryable(job)) return;
+    setAnalysisRetryBusy(true);
+    setError("");
+    try {
+      await reanalyzeJob(job.id);
+      setJob((prev) =>
+        prev
+          ? {
+              ...prev,
+              analysis_status: "queued",
+              analysis_error_message: null,
+              analysis_fit_score: null,
+              fit_score: null,
+            }
+          : prev,
+      );
+      await reloadJob();
+    } catch (err) {
+      const message = err.message || "Could not retry resume match";
+      setError(message);
+      toast.error(message, { autoClose: 6000 });
+    } finally {
+      setAnalysisRetryBusy(false);
     }
   }
 
@@ -256,6 +305,16 @@ export function JobDetailPage() {
                 type="button"
               >
                 {structureJobButtonLabel(job, { busy: structureBusy })}
+              </button>
+            ) : null}
+            {isJobAnalysisRetryable(job) ? (
+              <button
+                className="primary-btn jobs-table-analysis-retry-btn"
+                disabled={analysisRetryBusy}
+                onClick={handleRetryAnalysis}
+                type="button"
+              >
+                {retryAnalysisButtonLabel({ busy: analysisRetryBusy })}
               </button>
             ) : null}
           </div>

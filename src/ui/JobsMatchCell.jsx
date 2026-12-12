@@ -13,8 +13,6 @@ export function JobsMatchCell({ job }) {
         {queueLabel}
       </span>
     );
-  } else if (job.analysis_status === "failed") {
-    content = <span className="error-text jobs-fit-failed">Failed</span>;
   } else if (score != null) {
     content = (
       <>

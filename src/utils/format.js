@@ -45,12 +45,14 @@ export function formatJobSourceLabel(value) {
 export function formatJobStatusLabel(value) {
   if (value === null || value === undefined || value === "") return "Unknown";
   if (value === "structured") return "Structured";
+  if (value === "analysis_failed") return "Failed Analysis";
   return toTitleLabel(value);
 }
 
 export function formatJobAnalysisStatusLabel(value) {
   if (value === null || value === undefined || value === "") return "Unknown";
   if (value === "completed") return "Complete";
+  if (value === "failed") return "Failed Analysis";
   return toTitleLabel(value);
 }
 

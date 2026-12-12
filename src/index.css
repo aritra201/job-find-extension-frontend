@@ -764,6 +764,12 @@ label {
   color: #0c6955;
 }
 
+.status-analysis_failed {
+  background: rgba(255, 173, 173, 0.45);
+  border-color: rgba(171, 52, 52, 0.36);
+  color: #922626;
+}
+
 .status-failed {
   background: rgba(255, 173, 173, 0.45);
   border-color: rgba(171, 52, 52, 0.36);
@@ -995,11 +1001,21 @@ label {
 .jobs-table-actions > .primary-btn,
 .jobs-table-actions > .ghost-btn,
 .jobs-table-actions > .text-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   margin: 0;
   box-sizing: border-box;
+  min-height: 2.125rem;
+  padding: 0.32rem 0.45rem;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  font-weight: 700;
+  border-radius: 0.55rem;
   text-align: center;
-  justify-content: center;
+  white-space: normal;
+  hyphens: none;
   box-shadow: none;
   transform: none;
 }
@@ -1011,26 +1027,9 @@ label {
   box-shadow: 0 2px 8px rgba(18, 113, 143, 0.16);
 }
 
-.jobs-table-actions > .action-open-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2rem;
-}
-
+.jobs-table-apply-btn--mark,
 .jobs-table-structure-btn,
-.jobs-table-apply-btn {
-  font-size: 0.74rem;
-  padding: 0.34rem 0.5rem;
-  line-height: 1.25;
-}
-
-.jobs-table-structure-btn {
-  white-space: normal;
-  hyphens: none;
-}
-
-.jobs-table-apply-btn--mark {
+.jobs-table-analysis-retry-btn {
   background: linear-gradient(135deg, #19b8a8, #1491b8);
   border-color: transparent;
   color: #fff;
@@ -3071,9 +3070,13 @@ summary {
 
 .table.table-jobs .jobs-th-status,
 .table.table-jobs .jobs-col-status {
-  width: 5.35rem;
+  width: 7.1rem;
+  min-width: 7.1rem;
+  max-width: 7.1rem;
   text-align: center;
-  padding-inline: 0.15rem;
+  vertical-align: middle;
+  padding-inline: 0.2rem;
+  overflow: hidden;
 }
 
 .table.table-jobs .jobs-th-applied,
@@ -3202,7 +3205,15 @@ summary {
 .jobs-col-status .status-pill {
   display: inline-block;
   max-width: 100%;
-  white-space: nowrap;
+  box-sizing: border-box;
+  white-space: normal;
+  line-height: 1.2;
+  font-size: 0.68rem;
+  padding: 0.22rem 0.42rem;
+  text-transform: none;
+  letter-spacing: 0;
+  hyphens: none;
+  word-break: keep-all;
 }
 
 .jobs-match-pulse {

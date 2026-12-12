@@ -124,6 +124,9 @@ export function displayJobStatusForUi(job) {
 
   if (raw === "processing") return "processing";
   if (raw === "failed") return "failed";
+  if (job.analysis_status === "failed" && raw === "ready_for_analysis") {
+    return "analysis_failed";
+  }
   if (job.analysis_status === "failed") return "failed";
   if (raw === "analyzed" || jobFitScore(job) != null) return "analyzed";
 
