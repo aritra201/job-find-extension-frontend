@@ -75,7 +75,7 @@ export function AppLayout() {
           </div>
           <h1 className="app-title">Find the right job. Reach the right person.</h1>
           <p className="topbar-subtitle">
-            Track opportunities, stay organized, and move faster with focused outreach.
+            Track opportunities, stay organized, and move faster on your job search.
           </p>
         </div>
         <div className="topbar-actions">

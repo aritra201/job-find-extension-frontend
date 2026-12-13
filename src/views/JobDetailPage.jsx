@@ -1,19 +1,30 @@
-import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "react-toastify";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { reanalyzeJob } from "../api/jobAnalysisApi";
 import { getJobById, retryJobStructure, updateJobApplication } from "../api/jobsApi";
 import { JobAnalysisPanel } from "../ui/JobAnalysisPanel";
-import { OutreachPanel } from "../ui/OutreachPanel";
-import { OrganizedJobDescription } from "../ui/OrganizedJobDescription";
-import { StatusPill } from "../ui/StatusPill";
+import {
+  jobDescriptionCardTitle,
+  OrganizedJobDescription,
+} from "../ui/OrganizedJobDescription";
+import { JobStatusPill } from "../ui/JobStatusPill";
 import { formatDateTimeIST, formatJobSourceLabel } from "../utils/format";
+import { isJobScorePipelineBusy } from "../utils/jobMatch";
+import { resolveJobsListReturnTo } from "../utils/jobsListNavigation";
+import {
+  isJobAnalysisRetryable,
+  jobAnalysisUserMessage,
+  retryAnalysisButtonLabel,
+} from "../utils/jobAnalysisUserMessage";
+import {
+  canRunJobStructure,
+  jobStructureUserMessage,
+  jobLifecycleStatus,
+  structureJobButtonLabel,
+} from "../utils/jobStructureUserMessage";
 
 const JOB_STATUS_POLL_MS = 2800;
-
-function canStructureJob(job) {
-  if (!job) return false;
-  if (job.parsed_job || job.status === "processing") return false;
-  return job.status === "failed" || job.status === "captured";
-}
 
 function formatValue(value) {
   if (value === null || value === undefined || value === "") return "N/A";
@@ -22,13 +33,17 @@ function formatValue(value) {
 
 export function JobDetailPage() {
   const { id } = useParams();
+  const location = useLocation();
+  const backToJobsList = resolveJobsListReturnTo(location);
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [analysisStatus, setAnalysisStatus] = useState("");
   const [applyBusy, setApplyBusy] = useState(false);
   const [applyMessage, setApplyMessage] = useState("");
   const [structureBusy, setStructureBusy] = useState(false);
+  const [analysisRetryBusy, setAnalysisRetryBusy] = useState(false);
+  const structureWatchRef = useRef(false);
+  const prevAnalysisStatusRef = useRef(null);
 
   const reloadJob = useCallback(async () => {
     if (!id) return;
@@ -57,14 +72,42 @@ export function JobDetailPage() {
   }, [id]);
 
   useEffect(() => {
-    if (job?.status !== "processing") {
+    const structuring = job?.status === "processing";
+    const matching = isJobScorePipelineBusy(job);
+    if (!structuring && !matching) {
       return undefined;
     }
     const timer = window.setInterval(() => {
       reloadJob();
-    }, JOB_STATUS_POLL_MS);
+    }, matching ? 1600 : JOB_STATUS_POLL_MS);
     return () => window.clearInterval(timer);
-  }, [job?.status, reloadJob]);
+  }, [job?.status, job?.analysis_status, reloadJob]);
+
+  useEffect(() => {
+    if (!job || !structureWatchRef.current) return;
+    if (jobLifecycleStatus(job) === "failed") {
+      structureWatchRef.current = false;
+      toast.error(jobStructureUserMessage(job.error_message, job.title), {
+        autoClose: 7000,
+      });
+    } else if (jobLifecycleStatus(job) === "ready_for_analysis" && job.parsed_job) {
+      structureWatchRef.current = false;
+    }
+  }, [job]);
+
+  useEffect(() => {
+    if (!job) return;
+    const cur =
+      typeof job.analysis_status === "string" ? job.analysis_status : null;
+    const prev = prevAnalysisStatusRef.current;
+    if ((prev === "queued" || prev === "processing") && cur === "failed") {
+      toast.error(
+        jobAnalysisUserMessage(job.analysis_error_message, job.title),
+        { autoClose: 8000 },
+      );
+    }
+    prevAnalysisStatusRef.current = cur;
+  }, [job]);
 
   if (loading) {
     return <p>Loading job detail...</p>;
@@ -74,10 +117,7 @@ export function JobDetailPage() {
     return (
       <section className="section-stack">
         <p className="error-text">{error || "Job not found"}</p>
-        <Link
-          className="button-link"
-          to="/app/jobs"
-        >
+        <Link className="button-link" to={backToJobsList}>
           Back to jobs
         </Link>
       </section>
@@ -85,17 +125,58 @@ export function JobDetailPage() {
   }
 
   async function handleStructureJob() {
-    if (!job?.id || structureBusy || !canStructureJob(job)) return;
+    if (!job?.id || structureBusy || !canRunJobStructure(job)) return;
     setStructureBusy(true);
     setError("");
     try {
       await retryJobStructure(job.id);
-      setJob((prev) => (prev ? { ...prev, status: "processing", error_message: null } : prev));
+      structureWatchRef.current = true;
+      setJob((prev) =>
+        prev
+          ? {
+              ...prev,
+              status: "processing",
+              error_message: null,
+              analysis_status: "queued",
+              analysis_fit_score: null,
+              fit_score: null,
+            }
+          : prev,
+      );
       await reloadJob();
     } catch (err) {
-      setError(err.message || "Could not queue job structuring");
+      const message = err.message || "Could not queue job structuring";
+      setError(message);
+      toast.error(message, { autoClose: 6000 });
     } finally {
       setStructureBusy(false);
+    }
+  }
+
+  async function handleRetryAnalysis() {
+    if (!job?.id || analysisRetryBusy || !isJobAnalysisRetryable(job)) return;
+    setAnalysisRetryBusy(true);
+    setError("");
+    try {
+      await reanalyzeJob(job.id);
+      setJob((prev) =>
+        prev
+          ? {
+              ...prev,
+              analysis_status: "queued",
+              analysis_error_message: null,
+              analysis_fit_score: null,
+              fit_score: null,
+            }
+          : prev,
+      );
+      await reloadJob();
+    } catch (err) {
+      const message = err.message || "Could not retry resume match";
+      setError(message);
+      toast.error(message, { autoClose: 6000 });
+    } finally {
+      setAnalysisRetryBusy(false);
     }
   }
 
@@ -194,7 +275,7 @@ export function JobDetailPage() {
           )}
         </p>
         <p>
-          <strong>Status:</strong> <StatusPill value={job.status} />
+          <strong>Status:</strong> <JobStatusPill job={job} />
         </p>
         <p>
           <strong>Applied:</strong> {job.is_applied ? "Yes" : "No"}
@@ -214,20 +295,27 @@ export function JobDetailPage() {
 
       <article className="card job-detail-description-card">
         <div className="job-detail-description-head">
-          <h3 className="job-detail-description-title">Description</h3>
+          <h3 className="job-detail-description-title">{jobDescriptionCardTitle(job)}</h3>
           <div className="job-detail-description-actions">
-            {canStructureJob(job) ? (
+            {canRunJobStructure(job) ? (
               <button
                 className="primary-btn jobs-table-structure-btn"
                 disabled={structureBusy}
                 onClick={handleStructureJob}
                 type="button"
               >
-                {structureBusy ? "Queueing…" : "Structure job desc"}
+                {structureJobButtonLabel(job, { busy: structureBusy })}
               </button>
             ) : null}
-            {job.status === "processing" && !job.parsed_job ? (
-              <span className="muted job-detail-structuring-hint">Structuring in progress…</span>
+            {isJobAnalysisRetryable(job) ? (
+              <button
+                className="primary-btn jobs-table-analysis-retry-btn"
+                disabled={analysisRetryBusy}
+                onClick={handleRetryAnalysis}
+                type="button"
+              >
+                {retryAnalysisButtonLabel({ busy: analysisRetryBusy })}
+              </button>
             ) : null}
           </div>
         </div>
@@ -235,38 +323,17 @@ export function JobDetailPage() {
       </article>
 
       <JobAnalysisPanel
+        job={job}
         jobId={job.id}
         jobStatus={job.status}
         onJobUpdated={reloadJob}
-        onAnalysisStatusChange={setAnalysisStatus}
+        onStructureQueued={() => {
+          structureWatchRef.current = true;
+        }}
       />
 
-      <OutreachPanel
-        jobId={job.id}
-        analysisStatus={analysisStatus}
-      />
-
-      <article className="card detail-grid detail-grid-json">
-        <details>
-          <summary>Structured JSON (parsed_job)</summary>
-          <pre className="code-block">
-            {JSON.stringify(job.parsed_job, null, 2)}
-          </pre>
-        </details>
-        <details>
-          <summary>Raw payload JSON</summary>
-          <pre className="code-block">{JSON.stringify(job.raw_payload, null, 2)}</pre>
-        </details>
-        <details>
-          <summary>Extracted metadata JSON</summary>
-          <pre className="code-block">{JSON.stringify(job.extracted_metadata, null, 2)}</pre>
-        </details>
-      </article>
       {error ? <p className="error-text">{error}</p> : null}
-      <Link
-        className="button-link"
-        to="/app/jobs"
-      >
+      <Link className="button-link" to={backToJobsList}>
         Back to jobs
       </Link>
     </section>

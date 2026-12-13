@@ -300,7 +300,8 @@
 
 [data-theme="dark"] .status-parsed,
 [data-theme="dark"] .status-analyzed,
-[data-theme="dark"] .status-completed {
+[data-theme="dark"] .status-completed,
+[data-theme="dark"] .status-structured {
   color: #7aedd0;
 }
 

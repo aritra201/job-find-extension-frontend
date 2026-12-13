@@ -1,43 +1,28 @@
-import { useEffect, useState } from "react";
+import { isJobScorePipelineBusy, jobFitScore, jobMatchColumnLabel } from "../utils/jobMatch";
 
-const MATCH_STREAM = [
-  "Queued…",
-  "Matching resume…",
-  "Scoring fit…",
-];
+export function JobsMatchCell({ job }) {
+  const busy = isJobScorePipelineBusy(job);
+  const score = jobFitScore(job);
+  const queueLabel = jobMatchColumnLabel(job);
 
-export function JobsMatchCell({ job, busy }) {
-  const [line, setLine] = useState(0);
-
-  useEffect(() => {
-    if (!busy) return undefined;
-    const timer = window.setInterval(() => {
-      setLine((n) => (n + 1) % MATCH_STREAM.length);
-    }, 2000);
-    return () => window.clearInterval(timer);
-  }, [busy]);
-
-  if (job.analysis_status === "completed" && job.analysis_fit_score != null) {
-    return (
+  let content;
+  if (busy && queueLabel) {
+    content = (
+      <span className="jobs-match-stream">
+        <span aria-hidden className="jobs-match-pulse" />
+        {queueLabel}
+      </span>
+    );
+  } else if (score != null) {
+    content = (
       <>
-        <span className="jobs-fit-score">{job.analysis_fit_score}</span>
+        <span className="jobs-fit-score">{score}</span>
         <span className="muted jobs-fit-scale"> / 100</span>
       </>
     );
+  } else {
+    content = <span className="muted">—</span>;
   }
 
-  if (busy) {
-    return (
-      <span className="jobs-match-stream" key={line}>
-        <span aria-hidden className="jobs-match-pulse" />
-        {MATCH_STREAM[line]}
-      </span>
-    );
-  }
-
-  if (job.analysis_status === "failed") {
-    return <span className="error-text jobs-fit-failed">Failed</span>;
-  }
-
-  return <span className="muted">—</span>;
+  return <div className="jobs-match-cell-inner">{content}</div>;
 }

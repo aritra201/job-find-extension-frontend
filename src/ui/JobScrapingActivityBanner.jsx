@@ -117,9 +117,18 @@ export function JobScrapingActivityBanner({ activeRuns = [], structuringCount = 
         </div>
 
         <p className="muted jobs-scrape-foot">
-          New rows appear in the list below as they are saved.{" "}
-          <Link to="/app/find-jobs">Find Your Jobs</Link>
-          {scraping ? <> · {stageHint(primary)}</> : null}
+          {scraping ? (
+            <>
+              New rows appear in the list below as they are saved.{" "}
+              <Link to="/app/find-jobs">Find Your Jobs</Link>
+              <> · {stageHint(primary)}</>
+            </>
+          ) : (
+            <>
+              When structuring completes, embedding and match scoring start automatically. New
+              rows appear in the list below.
+            </>
+          )}
         </p>
       </div>
     </article>

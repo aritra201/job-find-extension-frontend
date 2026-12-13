@@ -3,10 +3,10 @@ import { getJobScrapingRuns } from "../api/jobScrapingApi";
 
 const ACTIVE_STATUSES = new Set(["queued", "running"]);
 const POLL_ACTIVE_MS = 1800;
-const POLL_IDLE_MS = 12000;
 
 /**
- * Polls scraping runs. Calls `onActiveTick` while queued/running; `onScrapeSettled` once when all finish.
+ * Checks scraping runs on mount and while a run is queued/running (no endless idle polling).
+ * Calls `onActiveTick` while active; `onScrapeSettled` once when all finish.
  */
 export function useActiveJobScraping({
   enabled = true,
@@ -54,19 +54,27 @@ export function useActiveJobScraping({
       if (active.length > 0) {
         wasActiveRef.current = true;
         await onActiveTickRef.current?.(active, all);
-      } else if (wasActiveRef.current) {
+        timer = window.setTimeout(tick, POLL_ACTIVE_MS);
+        return;
+      }
+
+      if (wasActiveRef.current) {
         wasActiveRef.current = false;
         await onScrapeSettledRef.current?.(all);
       }
-
-      const delay = active.length > 0 ? POLL_ACTIVE_MS : POLL_IDLE_MS;
-      timer = window.setTimeout(tick, delay);
     }
 
     void tick();
+
+    const onFocus = () => {
+      void refresh();
+    };
+    window.addEventListener("focus", onFocus);
+
     return () => {
       cancelled = true;
       if (timer) window.clearTimeout(timer);
+      window.removeEventListener("focus", onFocus);
     };
   }, [enabled, refresh]);
 
