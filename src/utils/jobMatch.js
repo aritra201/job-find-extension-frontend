@@ -24,16 +24,17 @@ export function isJobMatchPipelineBusy(job) {
   }
 
   const analysisStatus = job.analysis_status;
-  if (analysisStatus === "queued" || analysisStatus === "processing") {
-    return true;
-  }
-
   if (analysisStatus === "failed") {
     return false;
   }
 
+  // Stored match % wins over queue flags (e.g. after resume replace — scores unchanged in API).
   if (jobFitScore(job) != null) {
     return false;
+  }
+
+  if (analysisStatus === "queued" || analysisStatus === "processing") {
+    return true;
   }
 
   if (job.parsed_job && job.status === "ready_for_analysis") {
@@ -55,16 +56,16 @@ export function isJobScorePipelineBusy(job) {
   }
 
   const analysisStatus = job.analysis_status;
-  if (analysisStatus === "queued" || analysisStatus === "processing") {
-    return true;
-  }
-
   if (analysisStatus === "failed") {
     return false;
   }
 
   if (jobFitScore(job) != null) {
     return false;
+  }
+
+  if (analysisStatus === "queued" || analysisStatus === "processing") {
+    return true;
   }
 
   if (job.parsed_job && job.status === "ready_for_analysis") {
