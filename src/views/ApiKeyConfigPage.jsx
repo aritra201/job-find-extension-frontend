@@ -35,6 +35,12 @@ export function ApiKeyConfigPage() {
             One key is <strong>active</strong> at a time for resume parsing, job analysis, and other AI
             features.
           </p>
+          <p className="ai-key-provider-note muted" role="note">
+            <strong>Note:</strong> Job match scores are computed from resume and job embeddings using your
+            active provider. If you change provider (for example Gemini ↔ OpenAI), re-upload and parse your
+            resume for the best matching scores; use <strong>Retry Analysis</strong> on jobs when you want
+            scores refreshed.
+          </p>
         </div>
         <button className="primary-btn" onClick={() => setAddOpen(true)} type="button">
           Add API key
